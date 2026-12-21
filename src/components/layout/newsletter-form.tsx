@@ -65,7 +65,7 @@ export function NewsletterForm({ source = "footer", tone = "dark" }: { source?: 
           aria-invalid={Boolean(form.fieldErrors.email) || undefined}
           className={cn(
             "min-w-0 flex-1 bg-transparent py-2 text-sm outline-none focus-visible:outline-none",
-            tone === "dark" ? "text-white placeholder:text-white/45" : "text-charcoal placeholder:text-slate/70",
+            tone === "dark" ? "text-white placeholder:text-white/60" : "text-charcoal placeholder:text-slate",
           )}
         />
         <button

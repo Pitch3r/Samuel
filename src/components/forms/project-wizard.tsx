@@ -10,6 +10,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Checkbox, ChoiceChips, Field, FieldError, Honeypot, Input, Textarea } from "@/components/ui/form-controls";
 import { services } from "@/content/services";
 import { studyGoals } from "@/content/study-finder";
+import { PulseLogo } from "@/components/brand/pulse-logo";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import {
@@ -200,7 +201,7 @@ export function ProjectWizard({ initialGoal, initialService }: { initialGoal?: s
                 <span
                   className={cn(
                     "flex items-center gap-2 text-xs font-semibold",
-                    index === step ? "text-navy" : index < step ? "text-blue" : "text-slate/60",
+                    index === step ? "text-navy" : index < step ? "text-blue" : "text-slate",
                   )}
                 >
                   <span
@@ -288,6 +289,18 @@ export function ProjectWizard({ initialGoal, initialService }: { initialGoal?: s
                   )}
                 </div>
                 <FieldError message={e.goal} />
+                {studyGoals.find((item) => item.goal === values.goal)?.partner === "pulseresearch" && (
+                  <div role="note" className="flex flex-col gap-4 rounded-2xl border border-pulse/25 bg-pulse-tint/60 p-5 sm:flex-row sm:items-center">
+                    <PulseLogo size="sm" />
+                    <p className="text-sm leading-relaxed text-charcoal">
+                      Academic work is handled by PulseResearch, our academic company. Carry on here and we will pass your brief to them within one working day, or{" "}
+                      <Link href="/pulseresearch#contact" className="font-semibold text-pulse underline underline-offset-2 hover:text-pulse-ink">
+                        contact PulseResearch directly
+                      </Link>
+                      .
+                    </p>
+                  </div>
+                )}
                 <div data-field="services" className="space-y-3">
                   <p className="text-sm font-semibold text-navy">
                     Which areas are relevant?<span className="ml-0.5 text-blue">*</span>

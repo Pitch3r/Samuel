@@ -31,6 +31,11 @@ export function teamInbox() {
   return process.env.MAIL_TO?.trim() || site.contact.email;
 }
 
+/** Where academic enquiries go: PulseResearch's inbox when MAIL_TO_ACADEMIC is set, otherwise the team inbox. */
+export function academicInbox() {
+  return process.env.MAIL_TO_ACADEMIC?.trim() || teamInbox();
+}
+
 export async function sendMail(message: {
   to: string;
   subject: string;

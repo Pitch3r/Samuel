@@ -1,9 +1,11 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { BadgeCheck, Compass, Eye, Target } from "lucide-react";
 import { PrimeArc } from "@/components/brand/prime-arc";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { CoverageMap } from "@/components/sections/coverage-map";
 import { CtaBand } from "@/components/sections/cta-band";
+import { GroupCompanies } from "@/components/sections/group-companies";
 import { PageHero } from "@/components/sections/page-hero";
 import { ButtonLink } from "@/components/ui/button";
 import { Container, Section } from "@/components/ui/container";
@@ -45,7 +47,7 @@ export default function AboutPage() {
                 <p>
                   Our practice reaches across every level of research. We handle a single survey question or a national
                   multi-district study; a two-week rapid assessment or a multi-year evaluation; a commercial brief for a brand or a
-                  methodology problem for a doctoral candidate.
+                  methodology problem for a doctoral candidate, which our academic company, PulseResearch, supports.
                 </p>
                 <p>
                   The method is the same at every scale: a clear question, a design that can answer it, disciplined fieldwork, and
@@ -77,6 +79,15 @@ export default function AboutPage() {
                     </div>
                   )}
                   <div>
+                    <dt className="text-slate">Group</dt>
+                    <dd className="mt-0.5 font-semibold text-navy">
+                      Parent company of{" "}
+                      <Link href="/pulseresearch" className="text-blue underline-offset-2 hover:underline">
+                        PulseResearch
+                      </Link>
+                    </dd>
+                  </div>
+                  <div>
                     <dt className="text-slate">Office</dt>
                     <dd className="mt-0.5 font-semibold text-navy">
                       {site.contact.address.city}, {site.contact.address.country}
@@ -85,6 +96,20 @@ export default function AboutPage() {
                 </dl>
               </div>
             </Reveal>
+          </div>
+        </Container>
+      </Section>
+
+      <Section spacing="compact" labelledBy="group-heading" className="!pt-0">
+        <Container>
+          <SectionHeading
+            id="group-heading"
+            eyebrow="Our group"
+            title="Two companies, one standard."
+            lead="Organisations commission research from Primeresearch Consultants. Students and academics work with PulseResearch, our academic company."
+          />
+          <div className="mt-12">
+            <GroupCompanies current="primeresearch" />
           </div>
         </Container>
       </Section>

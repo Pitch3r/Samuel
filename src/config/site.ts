@@ -21,7 +21,7 @@ export const site = {
   description:
     "Primeresearch Consultants: market research, opinion polling, evaluation and data analysis in Zambia. Evidence-led insight at every level of research.",
   intro:
-    "Primeresearch Consultants is a Zambian research and advisory firm specialising in market research, public opinion polling, evaluation and data analysis. We support research at every level, from individual scholars to national studies, with one discipline throughout: clear questions, sound methods, and findings you can act on.",
+    "Primeresearch Consultants is a Zambian research and advisory firm specialising in market research, public opinion polling, evaluation and data analysis. We support research at every level, from national studies to individual scholarship through our academic company, PulseResearch, with one discipline throughout: clear questions, sound methods, and findings you can act on.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.primeresearch.co.zm").replace(/\/$/, ""),
   locale: "en_ZM",
   newsletterName: "The Prime Insight",
@@ -47,6 +47,28 @@ export const site = {
     linkedin: "",
     facebook: "",
     x: "",
+  },
+
+  /**
+   * The Primeresearch group. Primeresearch Consultants is the parent company of
+   * PulseResearch, which is purely academic: students, academics and university
+   * research are routed to it across the site.
+   */
+  group: {
+    line: "Primeresearch Consultants is the parent company of PulseResearch, our academic research company.",
+    pulse: {
+      name: "PulseResearch",
+      role: "Our academic research company",
+      summary:
+        "PulseResearch is the academic company of the Primeresearch group. It helps students, supervisors and universities plan, analyse and present research.",
+      /** Public website as a full URL. Empty hides the website link until the site is live. */
+      url: "" as string,
+      email: "research@pulseprodigy.com",
+      phone: "+260 970 304 143",
+      phoneHref: "+260970304143",
+      /** International format without "+". Empty hides WhatsApp links. */
+      whatsapp: "260970304143",
+    },
   },
 
   legal: {
@@ -79,6 +101,7 @@ export const footerNav = {
     { label: "Our approach", href: "/approach" },
     { label: "Sectors", href: "/sectors" },
     { label: "Careers and field network", href: "/careers" },
+    { label: "PulseResearch (academic)", href: "/pulseresearch" },
     { label: "Contact", href: "/contact" },
   ],
   resources: [

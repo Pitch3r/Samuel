@@ -85,6 +85,10 @@ export default function CapabilityStatementPage() {
                 </div>
               )}
               <div>
+                <dt className="text-white/60">Group</dt>
+                <dd className="font-semibold">Parent company of {site.group.pulse.name}, academic research support</dd>
+              </div>
+              <div>
                 <dt className="text-white/60">Coverage</dt>
                 <dd className="font-semibold">All ten provinces of Zambia; Southern and Eastern Africa</dd>
               </div>

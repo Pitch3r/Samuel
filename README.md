@@ -10,6 +10,7 @@ It is a full-stack Next.js application: a fast, accessible marketing site built 
 
 - Home page with an animated "insight engine", services explorer, study finder, research-levels explorer, scroll-linked process timeline, interactive map of Zambia's ten provinces and a sample size calculator teaser
 - Eight service pages, sectors, approach (method, quality protocol, ethics and data protection), about, training catalogue, careers and field network, contact
+- The Primeresearch group: a page for PulseResearch, the group's academic company (`/pulseresearch`, also `/academic`), with academic and student enquiries routed to it from the academic service, study finder, proposal planner and contact form
 - Insights hub with search, topic filters, article pages with reading progress, contents list and share links
 - Free sample size and margin of error calculator with shareable links and a live chart
 - "Request a proposal" wizard: five steps, saves a draft on the visitor's device, pre-filled from the study finder or a service page
@@ -22,7 +23,7 @@ It is a full-stack Next.js application: a fast, accessible marketing site built 
 - Database (SQLite file by default, Turso/libSQL supported) with automatic, lock-safe migrations and seeded articles
 - Form APIs for enquiries, proposals, training, field network applications and the newsletter, all validated with the same rules in the browser and on the server
 - Spam protection: hidden honeypot field, minimum fill time and per-IP rate limiting
-- Branded email notifications to your team and acknowledgements to visitors (when SMTP is configured)
+- Branded email notifications to your team and acknowledgements to visitors (when SMTP is configured); academic enquiries are tagged for PulseResearch and can go to their own inbox
 - Health check at `/api/health`
 
 **Admin dashboard** (`/admin`)
@@ -103,6 +104,7 @@ See `.env.example` for a ready-to-copy template.
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Outgoing email. For Hostinger mail: `smtp.hostinger.com`, `465`, `true` |
 | `MAIL_FROM` | Sender, for example `Primeresearch Consultants <info@primeresearch.co.zm>` |
 | `MAIL_TO` | Inbox that receives new submission notifications |
+| `MAIL_TO_ACADEMIC` | Inbox for academic enquiries, which belong to PulseResearch. Empty sends them to `MAIL_TO`, tagged `[PulseResearch]` |
 
 ## Deployment
 
@@ -162,6 +164,7 @@ The end-to-end suite covers every page, the forms and wizard, the calculator, th
 - [ ] Set `ADMIN_EMAIL`, a strong `ADMIN_PASSWORD` and `SESSION_SECRET` on the server
 - [ ] Configure SMTP so the team receives notifications, then send a test enquiry
 - [ ] Add your LinkedIn and Facebook page addresses, and a WhatsApp number if you use one
+- [ ] Confirm PulseResearch's email, phone and WhatsApp in `site.group.pulse` (`src/config/site.ts`), add its website address once it is live, and set `MAIL_TO_ACADEMIC` to its inbox
 - [ ] Review the course durations, typical timelines and commitments so they match how you work
 - [ ] Optionally add real photographs of your team and fieldwork, following the brand photography guidance
 - [ ] Submit `https://your-domain/sitemap.xml` to Google Search Console

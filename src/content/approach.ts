@@ -108,10 +108,10 @@ export const researchLevels: LevelDimension[] = [
     key: "client",
     label: "By client",
     title: "The same discipline for every client",
-    description: "Whether the brief comes from a student, a start-up or a ministry.",
+    description: "Whether the brief comes from a start-up, a ministry or, through PulseResearch, a student.",
     progression: false,
     steps: [
-      { title: "Students and individual researchers", detail: "Methods, analysis and writing support for theses and papers." },
+      { title: "Students and individual researchers", detail: "Methods, analysis and writing support for theses and papers, through PulseResearch, our academic company." },
       { title: "Small and medium enterprises", detail: "Focused, affordable studies that answer one commercial question well." },
       { title: "Corporates and brands", detail: "Market, customer and brand research, including continuous tracking." },
       { title: "NGOs and development partners", detail: "Baselines, evaluations and monitoring to partner standards." },

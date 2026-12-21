@@ -5,12 +5,21 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { site } from "@/config/site";
 
+type CtaLink = { label: string; href: string };
+
 export function CtaBand({
   title = "Have a question that needs an answer you can trust?",
   lead = "Tell us what you need to decide and we will propose the study to answer it.",
+  primary = { label: "Request a proposal", href: "/start-a-project" },
+  secondary = { label: "Talk to us", href: "/contact" },
+  contact = { email: site.contact.email, phone: site.contact.phone, phoneHref: site.contact.phoneHref },
 }: {
   title?: string;
   lead?: string;
+  primary?: CtaLink;
+  secondary?: CtaLink;
+  /** Contact line under the buttons, for pages that route to a group company. */
+  contact?: { email: string; phone: string; phoneHref: string };
 }) {
   return (
     <section aria-labelledby="cta-heading" className="relative bg-white py-20 sm:py-24">
@@ -34,21 +43,21 @@ export function CtaBand({
               </div>
               <div className="flex flex-col gap-4 lg:items-end">
                 <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch xl:flex-row">
-                  <ButtonLink href="/start-a-project" variant="gold" size="lg" arrow>
-                    Request a proposal
+                  <ButtonLink href={primary.href} variant="gold" size="lg" arrow>
+                    {primary.label}
                   </ButtonLink>
-                  <ButtonLink href="/contact" variant="outline-light" size="lg">
-                    Talk to us
+                  <ButtonLink href={secondary.href} variant="outline-light" size="lg">
+                    {secondary.label}
                   </ButtonLink>
                 </div>
                 <div className="flex flex-col gap-2 text-sm text-white/70 sm:flex-row sm:gap-6 lg:justify-end">
-                  <a href={`mailto:${site.contact.email}`} className="inline-flex items-center gap-2 hover:text-white">
+                  <a href={`mailto:${contact.email}`} className="inline-flex items-center gap-2 hover:text-white">
                     <Mail className="size-4 text-gold" aria-hidden="true" />
-                    {site.contact.email}
+                    {contact.email}
                   </a>
-                  <a href={`tel:${site.contact.phoneHref}`} className="inline-flex items-center gap-2 hover:text-white">
+                  <a href={`tel:${contact.phoneHref}`} className="inline-flex items-center gap-2 hover:text-white">
                     <Phone className="size-4 text-gold" aria-hidden="true" />
-                    {site.contact.phone}
+                    {contact.phone}
                   </a>
                 </div>
               </div>

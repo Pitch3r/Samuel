@@ -39,10 +39,12 @@ const antiSpam = {
   startedAt: z.number().int().nonnegative().optional(),
 };
 
+export const ACADEMIC_ENQUIRY = "Academic support (PulseResearch)";
+
 export const enquiryTypes = [
   "General enquiry",
   "Request a proposal",
-  "Academic support",
+  ACADEMIC_ENQUIRY,
   "Training",
   "Media",
   "Careers",

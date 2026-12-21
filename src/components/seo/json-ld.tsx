@@ -40,6 +40,13 @@ export function OrganizationJsonLd() {
           { "@type": "Place", name: "Eastern Africa" },
         ],
         knowsAbout: services.map((service) => service.title),
+        subOrganization: {
+          "@type": "Organization",
+          "@id": `${site.url}/pulseresearch#organization`,
+          name: site.group.pulse.name,
+          description: site.group.pulse.summary,
+          url: site.group.pulse.url || absoluteUrl("/pulseresearch"),
+        },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: "Research services",

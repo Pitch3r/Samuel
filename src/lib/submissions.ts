@@ -3,11 +3,11 @@ import { after } from "next/server";
 import type { z } from "zod";
 import { site } from "@/config/site";
 import { getDb, schema } from "@/lib/db";
-import { emailLayout, fieldsTable, fieldsText, sendMail, teamInbox } from "@/lib/email";
+import { academicInbox, emailLayout, fieldsTable, fieldsText, sendMail, teamInbox } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { looksLikeSpam, minFillTime } from "@/lib/spam";
 import { clientIp, createReference, escapeHtml, hashIp } from "@/lib/request";
-import { describePayload, kindLabels, messageFor, subjectFor } from "@/lib/submission-fields";
+import { describePayload, isAcademicSubmission, kindLabels, messageFor, subjectFor } from "@/lib/submission-fields";
 import { fieldErrorsFrom, type ApiResult, type SubmissionKind } from "@/lib/validation";
 
 const MAX_BODY_BYTES = 60_000;
@@ -43,6 +43,20 @@ function stripMeta<T extends Record<string, unknown>>(data: T) {
   delete rest.startedAt;
   delete rest.consent;
   return rest;
+}
+
+/** Students and academics hear from PulseResearch, the group's academic company, not from Primeresearch. */
+function academicAcknowledgement() {
+  const pulse = site.group.pulse;
+  const reach = [pulse.email && `email ${pulse.email}`, pulse.whatsapp && `send a WhatsApp message to ${pulse.phone}`].filter(Boolean);
+  return {
+    heading: `Your enquiry is with ${pulse.name}`,
+    lines: [
+      `Thank you for getting in touch. Academic work in the Primeresearch group is handled by ${pulse.name}, our academic company, who will reply within one working day.`,
+      "They will suggest the support that fits your project and explain what it involves.",
+      ...(reach.length ? [`If you would like to talk sooner, you can ${reach.join(" or ")}.`] : []),
+    ],
+  };
 }
 
 function firstName(name: string) {
@@ -84,11 +98,12 @@ async function notify(kind: SubmissionKind, reference: string, record: { name: s
     ...describePayload(payload),
   ];
   const adminUrl = `${site.url}/admin/submissions`;
+  const academic = isAcademicSubmission(kind, payload);
 
   const team = sendMail({
-    to: teamInbox(),
+    to: academic ? academicInbox() : teamInbox(),
     replyTo: record.email,
-    subject: `[${kindLabels[kind]}] ${subjectFor(kind, payload)} from ${record.name} (${reference})`,
+    subject: `${academic ? `[${site.group.pulse.name}] ` : ""}[${kindLabels[kind]}] ${subjectFor(kind, payload)} from ${record.name} (${reference})`,
     text: `${kindLabels[kind]} received via the website.\n\n${fieldsText(rows)}\n\nManage it in the dashboard: ${adminUrl}`,
     html: emailLayout({
       preheader: `${kindLabels[kind]} from ${record.name}`,
@@ -98,12 +113,15 @@ async function notify(kind: SubmissionKind, reference: string, record: { name: s
     }),
   });
 
-  const ack = acknowledgements[kind];
+  const ack = academic ? academicAcknowledgement() : acknowledgements[kind];
+  const signOff = academic
+    ? `${site.group.pulse.name}, part of the Primeresearch group\n${[site.group.pulse.email, site.group.pulse.phone].filter(Boolean).join(" · ")}`
+    : `${site.name}\n${site.contact.email} · ${site.contact.phone}`;
   const visitorRows = describePayload(payload);
   const visitor = sendMail({
     to: record.email,
     subject: `${ack.heading} (${reference})`,
-    text: `Dear ${firstName(record.name)},\n\n${ack.lines.join("\n\n")}\n\nYour reference is ${reference}.\n\n${fieldsText(visitorRows)}\n\n${site.name}\n${site.contact.email} · ${site.contact.phone}`,
+    text: `Dear ${firstName(record.name)},\n\n${ack.lines.join("\n\n")}\n\nYour reference is ${reference}.\n\n${fieldsText(visitorRows)}\n\n${signOff}`,
     html: emailLayout({
       preheader: `Reference ${reference}. ${ack.lines[0]}`,
       heading: ack.heading,

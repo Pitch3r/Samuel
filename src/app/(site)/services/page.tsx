@@ -37,7 +37,7 @@ const tiers = [
   },
   {
     title: "How we build capacity",
-    detail: "Support for researchers and teams who want to do more themselves.",
+    detail: "Support for researchers and teams who want to do more themselves, with academic work through PulseResearch.",
     slugs: ["academic-research-support", "research-training"],
   },
 ];
@@ -48,7 +48,7 @@ export default function ServicesPage() {
       <PageHero
         eyebrow="Services"
         title="Research services for every decision."
-        lead="Eight practice areas, delivered by one team, from the first question to the final presentation. Choose a service, or tell us the decision you face and we will design the study around it."
+        lead="Eight practice areas, from the first question to the final presentation. Choose a service, or tell us the decision you face and we will design the study around it. Academic work is delivered by PulseResearch, our academic company."
         crumbs={[{ name: "Services", href: "/services" }]}
       >
         <div className="flex flex-col gap-3 sm:flex-row">

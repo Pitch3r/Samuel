@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { PrimeArc } from "@/components/brand/prime-arc";
-import { Reveal } from "@/components/motion/reveal";
+import { HeroReveal } from "@/components/motion/hero-reveal";
 import { Container } from "@/components/ui/container";
 import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 import { cn } from "@/lib/utils";
@@ -48,7 +48,7 @@ export function PageHero({
       <Container className={cn(aside && "grid gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:items-end")}>
         <div className="max-w-3xl">
           {trail && (
-            <Reveal>
+            <HeroReveal>
               <nav aria-label="Breadcrumb" className="mb-8">
                 <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/60">
                   {trail.map((crumb, index) => (
@@ -67,24 +67,24 @@ export function PageHero({
                   ))}
                 </ol>
               </nav>
-            </Reveal>
+            </HeroReveal>
           )}
-          <Reveal delay={0.05}>
+          <HeroReveal delay={0.05}>
             {eyebrow && <p className="eyebrow">{eyebrow}</p>}
             <h1 className={cn("font-display text-h1 font-bold text-white", eyebrow && "mt-5")}>{title}</h1>
-          </Reveal>
+          </HeroReveal>
           {lead && (
-            <Reveal delay={0.12}>
+            <HeroReveal delay={0.12}>
               <p className="mt-6 max-w-2xl text-lead text-white/75">{lead}</p>
-            </Reveal>
+            </HeroReveal>
           )}
           {children && (
-            <Reveal delay={0.18}>
+            <HeroReveal delay={0.18}>
               <div className="mt-9">{children}</div>
-            </Reveal>
+            </HeroReveal>
           )}
         </div>
-        {aside && <Reveal delay={0.2}>{aside}</Reveal>}
+        {aside && <HeroReveal delay={0.2}>{aside}</HeroReveal>}
       </Container>
     </section>
   );

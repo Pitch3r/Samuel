@@ -6,6 +6,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ChevronDown, Compass, Mail, Menu, Phone, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { PulseLogo } from "@/components/brand/pulse-logo";
 import { ButtonLink } from "@/components/ui/button";
 import { mainNav, site } from "@/config/site";
 import { services } from "@/content/services";
@@ -222,6 +223,16 @@ export function Header() {
                       );
                     })}
                   </ul>
+                  <Link
+                    href="/pulseresearch"
+                    className="group mt-4 flex items-center gap-4 rounded-2xl border border-mist p-3.5 pr-5 transition-colors hover:border-pulse/30 hover:bg-pulse-tint/50"
+                  >
+                    <PulseLogo size="sm" />
+                    <span className="flex-1 text-sm leading-snug text-slate">
+                      Studying or teaching? Academic research support comes from PulseResearch, our academic company.
+                    </span>
+                    <ArrowRight className="size-4 shrink-0 text-slate transition-transform group-hover:translate-x-0.5 group-hover:text-pulse" aria-hidden="true" />
+                  </Link>
                 </div>
                 <div className="relative overflow-hidden rounded-3xl bg-navy p-7 text-white">
                   <div className="absolute -top-16 -right-16 size-48 rounded-full border-[14px] border-white/[0.06]" aria-hidden="true" />
@@ -355,6 +366,11 @@ function MobileMenu({ open, onClose, isActive }: { open: boolean; onClose: () =>
                                 </Link>
                               </li>
                             ))}
+                            <li>
+                              <Link href="/pulseresearch" className="block py-2 pl-3 text-[0.95rem] font-semibold text-pulse-light hover:text-white">
+                                PulseResearch, our academic company
+                              </Link>
+                            </li>
                             <li className="h-3" aria-hidden="true" />
                           </motion.ul>
                         )}

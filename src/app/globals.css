@@ -30,7 +30,14 @@
   --color-danger: #b42318;
   --color-danger-tint: #fdecea;
 
+  /* PulseResearch, the group's academic company: used only for its own identity. */
+  --color-pulse: #0d7a6b;
+  --color-pulse-light: #7fd6c8;
+  --color-pulse-tint: #e5f4f1;
+  --color-pulse-ink: #0f1f3d;
+
   --font-sans: var(--font-inter), "Inter", Calibri, Arial, sans-serif;
+  --font-pulse: Georgia, "Times New Roman", serif;
   --font-display: var(--font-jakarta), "Plus Jakarta Sans", Arial, sans-serif;
 
   --text-display: clamp(2.6rem, 1.4rem + 4.6vw, 5.1rem);
@@ -60,6 +67,30 @@
   --animate-marquee: marquee 48s linear infinite;
   --animate-spin-slow: spin 90s linear infinite;
   --animate-pulse-dot: pulse-dot 2.2s ease-out infinite;
+  --animate-hero-in: hero-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-map-ping: map-ping 2.6s ease-out infinite;
+
+  @keyframes map-ping {
+    0% {
+      transform: scale(0.4);
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 
   @keyframes marquee {
     from {
@@ -381,6 +412,10 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .animate-hero-in {
+    animation: none !important;
   }
 }
 

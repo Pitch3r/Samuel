@@ -1,6 +1,7 @@
 import { services } from "@/content/services";
+import { studyGoals } from "@/content/study-finder";
 import { courses } from "@/content/training";
-import type { SubmissionKind } from "@/lib/validation";
+import { ACADEMIC_ENQUIRY, type SubmissionKind } from "@/lib/validation";
 
 export const kindLabels: Record<SubmissionKind, string> = {
   contact: "Enquiry",
@@ -81,5 +82,36 @@ export function messageFor(kind: SubmissionKind, payload: Record<string, unknown
       return String(payload.message ?? "");
     case "careers":
       return String(payload.statement ?? "");
+  }
+}
+
+const academicGoals = new Set(studyGoals.filter((goal) => goal.partner === "pulseresearch").map((goal) => goal.goal));
+
+export const STUDENT_CLIENT = "Student or individual researcher";
+
+/**
+ * Academic enquiries belong to PulseResearch, the group's academic company: a contact
+ * enquiry of that type, or a proposal brief from a student, or whose goal or only
+ * service area is academic.
+ */
+export function isAcademicSubmission(kind: SubmissionKind, payload: Record<string, unknown>) {
+  if (kind === "contact") return payload.enquiryType === ACADEMIC_ENQUIRY || payload.enquiryType === "Academic support";
+  if (kind === "proposal") {
+    const areas = Array.isArray(payload.services) ? payload.services : [];
+    return (
+      payload.clientType === STUDENT_CLIENT ||
+      academicGoals.has(String(payload.goal ?? "")) ||
+      (areas.length === 1 && areas[0] === "academic-research-support")
+    );
+  }
+  return false;
+}
+
+/** The same check for a stored submission, whose payload is saved as JSON text. */
+export function isAcademicRecord(record: { kind: SubmissionKind; payload: string }) {
+  try {
+    return isAcademicSubmission(record.kind, JSON.parse(record.payload) as Record<string, unknown>);
+  } catch {
+    return false;
   }
 }

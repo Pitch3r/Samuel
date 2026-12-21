@@ -2,7 +2,7 @@ export const generalFaqs: { question: string; answer: string }[] = [
   {
     question: "What kinds of organisations do you work with?",
     answer:
-      "Businesses and brands, government ministries and agencies, development partners and NGOs, universities and research institutes, small and medium enterprises, and individual students and researchers.",
+      "Businesses and brands, government ministries and agencies, development partners and NGOs, universities and research institutes, and small and medium enterprises. Students and individual academics are supported by PulseResearch, our academic company.",
   },
   {
     question: "How much does a study cost?",
@@ -27,7 +27,7 @@ export const generalFaqs: { question: string; answer: string }[] = [
   {
     question: "Can you help with my thesis or dissertation?",
     answer:
-      "Yes, with design, methods, analysis, interpretation, editing and formatting. We help you do your own research well; we do not write assessed work for submission on your behalf.",
+      "Yes, through PulseResearch, the academic company of the Primeresearch group. It helps with proposals, design, methods, analysis in SPSS, Stata or NVivo, interpretation, editing and formatting, in line with your institution's rules on academic integrity.",
   },
   {
     question: "Will we receive the raw data?",

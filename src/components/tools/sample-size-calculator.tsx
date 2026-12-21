@@ -252,7 +252,7 @@ export function SampleSizeCalculator({ initial = {} }: { initial?: CalculatorIni
               value={population}
               onChange={(event) => setPopulation(event.target.value.replace(/[^\d]/g, ""))}
               aria-invalid={!validPopulation || undefined}
-              className="mt-2 block w-full rounded-xl border border-mist bg-white px-4 py-3 text-[0.98rem] tabular-nums placeholder:text-slate/70 focus:border-blue focus:ring-4 focus:ring-blue/15 focus:outline-none"
+              className="mt-2 block w-full rounded-xl border border-mist bg-white px-4 py-3 text-[0.98rem] tabular-nums placeholder:text-slate focus:border-blue focus:ring-4 focus:ring-blue/15 focus:outline-none"
             />
             <p className="mt-1.5 text-xs leading-relaxed text-slate">
               Only matters when your sample is a sizeable share of the population, such as all staff in one organisation.

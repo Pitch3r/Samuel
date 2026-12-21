@@ -18,6 +18,8 @@ export type Service = {
   sectors: string[];
   timeline: string;
   note?: { title: string; body: string };
+  /** Set when a group company delivers the service; the page then routes enquiries to it. */
+  deliveredBy?: "pulseresearch";
   faqs: { question: string; answer: string }[];
 };
 
@@ -473,10 +475,10 @@ export const services: Service[] = [
     shortTitle: "Academic research support",
     icon: "graduation-cap",
     summary:
-      "Helping researchers at every stage, from first degree to doctorate and beyond, do their own research well.",
+      "Helping researchers from first degree to doctorate and beyond do their own research well, through PulseResearch, our academic company.",
     seoDescription:
-      "Academic research support in Zambia: research design, ethics applications, statistical analysis, interpretation and editing for theses and papers.",
-    lead: "We support students, academics and research units with methods, analysis and writing, always in a way that builds your own understanding and respects your institution's rules on academic integrity.",
+      "Academic research support in Zambia from PulseResearch: research design, proposals, SPSS, Stata and NVivo analysis, and editing for theses and papers.",
+    lead: "Academic work in the Primeresearch group is delivered by PulseResearch, our academic company. It supports students, academics and research units with methods, analysis and writing, in a way that builds your own understanding and respects your institution's rules on academic integrity.",
     questions: [
       "Is my research design strong enough to answer my question?",
       "Which statistical test fits my data, and how do I interpret the result?",
@@ -530,7 +532,13 @@ export const services: Service[] = [
       title: "Our integrity commitment",
       body: "We teach, advise and review so that the work, and the understanding behind it, remain yours. We do not write assessed work for submission on a student's behalf, and we follow your institution's rules on academic integrity.",
     },
+    deliveredBy: "pulseresearch",
     faqs: [
+      {
+        question: "Who will I work with?",
+        answer:
+          "PulseResearch, the academic company of the Primeresearch group. Contact PulseResearch directly, or send your enquiry here and we will pass it on within one working day.",
+      },
       {
         question: "Can you help with just one chapter, such as the analysis?",
         answer:
@@ -585,7 +593,7 @@ export const services: Service[] = [
       },
       {
         title: "Mentoring for early-career researchers",
-        detail: "Structured one-to-one guidance for graduate students and junior researchers.",
+        detail: "Structured one-to-one guidance for junior researchers and analysts in your organisation.",
       },
     ],
     methods: ["Public courses in Lusaka", "In-house delivery", "Live online", "Hands-on labs", "Real datasets", "Certificates of completion"],

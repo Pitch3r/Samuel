@@ -5,7 +5,7 @@ import { Check, CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const controlClasses =
-  "block w-full rounded-xl border border-mist bg-white px-4 py-3 text-[0.98rem] text-charcoal shadow-[0_1px_2px_rgb(11_36_71/0.04)] transition-[border-color,box-shadow] duration-200 placeholder:text-slate/70 hover:border-slate/40 focus:border-blue focus:outline-none focus:ring-4 focus:ring-blue/15 aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger/15 disabled:cursor-not-allowed disabled:bg-cloud";
+  "block w-full rounded-xl border border-mist bg-white px-4 py-3 text-[0.98rem] text-charcoal shadow-[0_1px_2px_rgb(11_36_71/0.04)] transition-[border-color,box-shadow] duration-200 placeholder:text-slate hover:border-slate/40 focus:border-blue focus:outline-none focus:ring-4 focus:ring-blue/15 aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger/15 disabled:cursor-not-allowed disabled:bg-cloud";
 
 export function Field({
   label,

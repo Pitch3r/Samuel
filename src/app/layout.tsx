@@ -20,7 +20,8 @@ const jakarta = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} | ${site.tagline.replace(/\.$/, "")}`,
+    // Says what the firm does and where, which the tagline alone does not.
+    default: `${site.name} | Research, polling and evaluation in Zambia`,
     template: `%s | ${site.name}`,
   },
   description: site.description,

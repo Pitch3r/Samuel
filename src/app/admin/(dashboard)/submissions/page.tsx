@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
-import { PageTitle, StatusBadge } from "@/components/admin/ui";
+import { PageTitle, PulseBadge, StatusBadge } from "@/components/admin/ui";
 import { listSubmissions, statusLabels, submissionKinds, submissionStatuses } from "@/lib/admin-data";
 import { requireAdmin } from "@/lib/auth";
-import { kindLabels } from "@/lib/submission-fields";
+import { isAcademicRecord, kindLabels } from "@/lib/submission-fields";
 import { cn, formatDateTime } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Submissions" };
@@ -118,7 +118,14 @@ export default async function SubmissionsPage({ searchParams }: Props) {
                       </Link>
                       <p className="text-xs text-slate">{row.email}</p>
                     </td>
-                    <td className="px-4 py-3 text-charcoal">{kindLabels[row.kind]}</td>
+                    <td className="px-4 py-3 text-charcoal">
+                      {kindLabels[row.kind]}
+                      {isAcademicRecord(row) && (
+                        <span className="mt-1 block">
+                          <PulseBadge />
+                        </span>
+                      )}
+                    </td>
                     <td className="max-w-[18rem] truncate px-4 py-3 text-charcoal">{row.subject}</td>
                     <td className="px-4 py-3">
                       <StatusBadge status={row.status} label={statusLabels[row.status]} />

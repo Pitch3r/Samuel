@@ -102,7 +102,7 @@ export function ToolsTeaser() {
           Answer a few short questions about your decision, scope and timeline. A researcher will reply within one working day.
         </p>
         <ol className="mt-6 space-y-2.5 text-sm text-white/80">
-          {["Your goal", "The decision you face", "Scope and timeline", "How to reach you"].map((step, index) => (
+          {["Your goal", "The decision you face", "Scope and timeline", "How to reach you", "Review and send"].map((step, index) => (
             <li key={step} className="flex items-center gap-3">
               <span className="grid size-6 place-items-center rounded-full border border-white/20 font-display text-xs font-bold">
                 {index + 1}

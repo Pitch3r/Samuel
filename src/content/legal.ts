@@ -6,7 +6,7 @@ import { site } from "@/config/site";
  * adviser before launch.
  */
 
-export const legalUpdated = "2026-10-01";
+export const legalUpdated = "2026-12-21";
 
 const address = `${site.contact.address.street}, ${site.contact.address.city}, ${site.contact.address.country}`;
 
@@ -14,6 +14,8 @@ export const privacyNotice = `
 ## Who we are
 
 ${site.name} ("Primeresearch", "we" or "us") is a research and advisory firm registered in Zambia. We are responsible, as data controller, for the personal data collected through this website. You can contact us at ${site.contact.email} or write to us at ${address}.
+
+${site.name} is the parent company of ${site.group.pulse.name}, the academic research company of our group. This website routes academic enquiries, such as thesis, dissertation and student research support, to ${site.group.pulse.name}.
 
 ## What this notice covers
 
@@ -47,7 +49,12 @@ We process personal data in line with the Data Protection Act No. 3 of 2021 of t
 
 ## Who we share it with
 
-We do not sell personal data. We share it only with service providers who help us run this website and send email, such as our hosting and email providers, under terms that require them to protect it and use it only on our instructions. We may also disclose information where the law requires us to.
+We do not sell personal data. We share it only:
+
+- **Within our group, for academic enquiries.** If you choose academic support, or tell us you are a student or individual researcher, we pass your enquiry to ${site.group.pulse.name}, our academic company, so that it can reply. It uses your details only to respond to you and to provide the support you ask for.
+- **With service providers** who help us run this website and send email, such as our hosting and email providers, under terms that require them to protect it and use it only on our instructions.
+
+We may also disclose information where the law requires us to.
 
 ## Transfers outside Zambia
 

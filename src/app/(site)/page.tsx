@@ -70,7 +70,7 @@ export default function HomePage() {
             id="levels-heading"
             eyebrow="Research at every level"
             title="The same discipline at every scale."
-            lead="A single survey question or a national study. A two-week rapid assessment or a multi-year evaluation. A brief from a brand, or a methods problem for a doctoral candidate."
+            lead="A single survey question or a national study. A two-week rapid assessment or a multi-year evaluation. A brief from a brand or a ministry, or, through our academic company PulseResearch, a methods problem for a doctoral candidate."
           />
           <div className="mt-12">
             <LevelsExplorer />

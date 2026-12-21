@@ -6,6 +6,7 @@ import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { ServiceCard } from "@/components/sections/cards";
 import { CtaBand } from "@/components/sections/cta-band";
 import { PageHero } from "@/components/sections/page-hero";
+import { PulseLogo } from "@/components/brand/pulse-logo";
 import { FaqJsonLd, JsonLd } from "@/components/seo/json-ld";
 import { Accordion } from "@/components/ui/accordion";
 import { ButtonLink } from "@/components/ui/button";
@@ -47,6 +48,8 @@ export default async function ServicePage({ params }: Props) {
   const index = services.findIndex((item) => item.slug === service.slug);
   const related = [1, 2, 3].map((offset) => services[(index + offset) % services.length]);
   const sectorList = service.sectors.map(getSector).filter((sector) => sector !== undefined);
+  const byPulse = service.deliveredBy === "pulseresearch";
+  const pulse = site.group.pulse;
 
   return (
     <>
@@ -59,7 +62,7 @@ export default async function ServicePage({ params }: Props) {
           serviceType: service.title,
           url: absoluteUrl(`/services/${service.slug}`),
           areaServed: { "@type": "Country", name: "Zambia" },
-          provider: { "@id": `${site.url}/#organization` },
+          provider: { "@id": byPulse ? `${site.url}/pulseresearch#organization` : `${site.url}/#organization` },
         }}
       />
       <PageHero
@@ -72,6 +75,15 @@ export default async function ServicePage({ params }: Props) {
         ]}
         aside={
           <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.05] p-7 backdrop-blur-sm">
+            {byPulse && (
+              <Link href="/pulseresearch" className="group mb-6 block border-b border-white/10 pb-6">
+                <span className="block text-xs text-white/55">Delivered by our academic company</span>
+                <span className="mt-3 flex items-center justify-between gap-3">
+                  <PulseLogo tone="dark" size="sm" />
+                  <ArrowUpRight className="size-4 text-white/50 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                </span>
+              </Link>
+            )}
             <p className="font-display text-xs font-bold tracking-[0.16em] text-white/55 uppercase">At a glance</p>
             <dl className="mt-5 space-y-5 text-sm">
               <div>
@@ -96,12 +108,25 @@ export default async function ServicePage({ params }: Props) {
         }
       >
         <div className="flex flex-col gap-3 sm:flex-row">
-          <ButtonLink href={`/start-a-project?service=${service.slug}`} variant="gold" size="lg" arrow>
-            Request a proposal
-          </ButtonLink>
-          <ButtonLink href="/contact" variant="outline-light" size="lg">
-            Talk to a researcher
-          </ButtonLink>
+          {byPulse ? (
+            <>
+              <ButtonLink href="/pulseresearch#contact" variant="gold" size="lg" arrow>
+                Contact PulseResearch
+              </ButtonLink>
+              <ButtonLink href="/contact?enquiry=academic" variant="outline-light" size="lg">
+                Send an enquiry
+              </ButtonLink>
+            </>
+          ) : (
+            <>
+              <ButtonLink href={`/start-a-project?service=${service.slug}`} variant="gold" size="lg" arrow>
+                Request a proposal
+              </ButtonLink>
+              <ButtonLink href="/contact" variant="outline-light" size="lg">
+                Talk to a researcher
+              </ButtonLink>
+            </>
+          )}
         </div>
       </PageHero>
 
@@ -270,10 +295,20 @@ export default async function ServicePage({ params }: Props) {
         </Container>
       </Section>
 
-      <CtaBand
-        title={`Ready to discuss ${service.shortTitle.toLowerCase()}?`}
-        lead="Tell us about the decision you face. We will reply within one working day with a suggested approach."
-      />
+      {byPulse ? (
+        <CtaBand
+          title="Working on a thesis, proposal or paper?"
+          lead="PulseResearch, our academic company, will reply with the next steps and what the support involves."
+          primary={{ label: "Contact PulseResearch", href: "/pulseresearch#contact" }}
+          secondary={{ label: "About PulseResearch", href: "/pulseresearch" }}
+          contact={{ email: pulse.email || site.contact.email, phone: pulse.phone || site.contact.phone, phoneHref: pulse.phoneHref || site.contact.phoneHref }}
+        />
+      ) : (
+        <CtaBand
+          title={`Ready to discuss ${service.shortTitle.toLowerCase()}?`}
+          lead="Tell us about the decision you face. We will reply within one working day with a suggested approach."
+        />
+      )}
     </>
   );
 }

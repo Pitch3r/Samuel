@@ -4,12 +4,12 @@ import { ArrowRight, Clock, ClipboardList, Mail, MapPin, MessageCircle, Phone } 
 import { ContactForm } from "@/components/forms/contact-form";
 import { Reveal } from "@/components/motion/reveal";
 import { PageHero } from "@/components/sections/page-hero";
-import { FaqJsonLd } from "@/components/seo/json-ld";
 import { Accordion } from "@/components/ui/accordion";
 import { Container, Section } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { site } from "@/config/site";
 import { generalFaqs } from "@/content/faqs";
+import { ACADEMIC_ENQUIRY } from "@/lib/validation";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -19,7 +19,17 @@ export const metadata: Metadata = {
 
 const faqs = generalFaqs.slice(0, 4);
 
-export default function ContactPage() {
+/** Short codes that pre-select an enquiry type, for example /contact?enquiry=academic. */
+const presetEnquiries: Record<string, string> = {
+  academic: ACADEMIC_ENQUIRY,
+  proposal: "Request a proposal",
+  training: "Training",
+  media: "Media",
+};
+
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ enquiry?: string | string[] }> }) {
+  const { enquiry } = await searchParams;
+  const defaultType = typeof enquiry === "string" ? presetEnquiries[enquiry] : undefined;
   const details = [
     { icon: Mail, label: "Email", value: site.contact.email, href: `mailto:${site.contact.email}` },
     { icon: Phone, label: "Phone", value: site.contact.phone, href: `tel:${site.contact.phoneHref}` },
@@ -51,7 +61,7 @@ export default function ContactPage() {
               <h2 id="contact-form-heading" className="mb-6 font-display text-h3 font-bold text-navy">
                 Send us a message
               </h2>
-              <ContactForm />
+              <ContactForm defaultType={defaultType} />
             </Reveal>
 
             <Reveal delay={0.1} className="space-y-5 lg:pt-14">
@@ -122,8 +132,8 @@ export default function ContactPage() {
                   </li>
                   <li>
                     Thesis or dissertation?{" "}
-                    <Link href="/services/academic-research-support" className="font-semibold text-blue hover:text-navy">
-                      Academic support
+                    <Link href="/pulseresearch" className="font-semibold text-blue hover:text-navy">
+                      PulseResearch, our academic company
                     </Link>
                   </li>
                 </ul>
@@ -134,7 +144,6 @@ export default function ContactPage() {
       </Section>
 
       <Section tone="cloud" labelledBy="contact-faq-heading">
-        <FaqJsonLd items={faqs} />
         <Container>
           <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
             <SectionHeading id="contact-faq-heading" eyebrow="Before you write" title="Questions we are often asked." />

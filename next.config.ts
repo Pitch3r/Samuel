@@ -36,6 +36,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/tools", destination: "/tools/sample-size-calculator", permanent: false },
       { source: "/request-a-proposal", destination: "/start-a-project", permanent: true },
+      // Short addresses for print and conversation, pointing at the group's academic company.
+      { source: "/academic", destination: "/pulseresearch", permanent: true },
+      { source: "/pulse", destination: "/pulseresearch", permanent: true },
     ];
   },
   async headers() {

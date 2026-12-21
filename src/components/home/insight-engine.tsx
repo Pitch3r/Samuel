@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { CircleCheck, Lightbulb, Layers, MessageCircleQuestion, MonitorSmartphone } from "lucide-react";
+import { CircleCheck, Lightbulb, Layers, MessageCircleQuestion, MonitorSmartphone, Pause, Play } from "lucide-react";
 import { StatRing } from "@/components/brand/stat-ring";
 import { cn } from "@/lib/utils";
 
@@ -24,10 +24,12 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 export function InsightEngine() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  // An explicit pause for touch and keyboard users, as auto-advancing content must offer one.
+  const [stopped, setStopped] = useState(false);
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.3 });
-  const running = !paused && !reduce && inView;
+  const running = !paused && !stopped && !reduce && inView;
 
   useEffect(() => {
     if (!running) return;
@@ -53,7 +55,19 @@ export function InsightEngine() {
             </span>
             Example engagement
           </p>
-          <p className="text-[0.7rem] text-white/45">Illustrative</p>
+          <div className="flex items-center gap-3">
+            <p className="text-[0.7rem] text-white/55">Illustrative</p>
+            {!reduce && (
+              <button
+                type="button"
+                onClick={() => setStopped((value) => !value)}
+                aria-label={stopped ? "Play the example" : "Pause the example"}
+                className="grid size-7 place-items-center rounded-full border border-white/15 text-white/70 transition-colors hover:border-white/35 hover:text-white"
+              >
+                {stopped ? <Play className="size-3" aria-hidden="true" /> : <Pause className="size-3" aria-hidden="true" />}
+              </button>
+            )}
+          </div>
         </div>
 
         <div role="tablist" aria-label="Engagement stages" className="mt-5 grid grid-cols-4 gap-1.5">
@@ -99,7 +113,12 @@ export function InsightEngine() {
           })}
         </div>
 
-        <div id="insight-engine-panel" role="tabpanel" aria-live="polite" className="relative mt-5 min-h-[19.5rem] sm:min-h-[18.5rem]">
+        <div
+          id="insight-engine-panel"
+          role="tabpanel"
+          aria-live={running ? "off" : "polite"}
+          className="relative mt-5 min-h-[19.5rem] sm:min-h-[18.5rem]"
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={STAGES[index].key}

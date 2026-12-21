@@ -51,6 +51,15 @@ const statusStyles: Record<string, string> = {
 };
 
 /** Status always carries a text label, never colour alone. */
+/** Marks an enquiry that belongs to PulseResearch, the group's academic company. */
+export function PulseBadge() {
+  return (
+    <span className="inline-flex items-center rounded-full bg-pulse-tint px-2 py-0.5 text-[0.7rem] font-semibold whitespace-nowrap text-pulse">
+      PulseResearch
+    </span>
+  );
+}
+
 export function StatusBadge({ status, label }: { status: string; label: string }) {
   return (
     <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset", statusStyles[status] ?? statusStyles.closed)}>
