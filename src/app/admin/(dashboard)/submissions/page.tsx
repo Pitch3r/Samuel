@@ -28,7 +28,7 @@ export default async function SubmissionsPage({ searchParams }: Props) {
     <div className="space-y-6">
       <PageTitle
         title="Submissions"
-        description={`${result.total.toLocaleString("en-GB")} ${result.total === 1 ? "submission" : "submissions"} match your filters.`}
+        description={`${result.total.toLocaleString("en-GB")} ${result.total === 1 ? "submission matches" : "submissions match"} your filters.`}
         actions={
           <a
             href={`/admin/export/submissions${params.kind ? `?kind=${params.kind}` : ""}`}

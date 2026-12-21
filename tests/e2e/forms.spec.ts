@@ -111,3 +111,22 @@ test("field network application", async ({ page }) => {
   await main.getByRole("button", { name: "Submit application" }).click();
   await expect(page.getByText("Thank you for applying.")).toBeVisible();
 });
+
+test("academic enquiries are routed to PulseResearch", async ({ page }) => {
+  const main = page.getByRole("main");
+  await page.goto("/");
+  await page.locator("#study-finder").scrollIntoViewIfNeeded();
+  await main.getByRole("radio", { name: "Get support with my thesis or paper" }).click();
+  await main.getByRole("link", { name: "Contact PulseResearch" }).click();
+  await expect(page).toHaveURL(/\/pulseresearch#contact$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("PulseResearch");
+
+  await page.goto("/contact?enquiry=academic");
+  await expect(main.getByLabel("What is your enquiry about?")).toHaveValue("Academic support (PulseResearch)");
+  await main.getByLabel("Your name").fill("Natasha Zulu");
+  await main.getByLabel("Email address").fill("natasha@example.com");
+  await main.getByLabel("Your message").fill("I need help choosing the right statistical test for my dissertation.");
+  await main.getByLabel(/I agree that Primeresearch/).check();
+  await main.getByRole("button", { name: "Send message" }).click();
+  await expect(page.getByText("Thank you. Your message is with us.")).toBeVisible();
+});

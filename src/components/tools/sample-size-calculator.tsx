@@ -8,6 +8,7 @@ import { BarChart } from "@/components/charts/bar-chart";
 import { cn } from "@/lib/utils";
 import type { CalculatorInitial } from "@/lib/calculator-params";
 import { confidenceLevels, formatPoints, marginOfError, sampleSize, type ConfidenceLevel } from "@/lib/sample-size";
+import { moveWithArrows } from "@/lib/keyboard";
 
 type Mode = CalculatorInitial["mode"] & string;
 
@@ -165,7 +166,7 @@ export function SampleSizeCalculator({ initial = {} }: { initial?: CalculatorIni
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
       <div className="rounded-[1.75rem] border border-mist bg-white p-6 shadow-card sm:p-8">
-        <div role="tablist" aria-label="Calculator mode" className="grid grid-cols-2 gap-1 rounded-full bg-cloud p-1 ring-1 ring-mist">
+        <div role="tablist" onKeyDown={moveWithArrows} aria-label="Calculator mode" className="grid grid-cols-2 gap-1 rounded-full bg-cloud p-1 ring-1 ring-mist">
           {(
             [
               ["size", "Sample size needed", "Sample size"],
@@ -197,7 +198,7 @@ export function SampleSizeCalculator({ initial = {} }: { initial?: CalculatorIni
             <p id="confidence-label" className="text-sm font-semibold text-navy">
               Confidence level
             </p>
-            <div role="radiogroup" aria-labelledby="confidence-label" className="mt-3 flex flex-wrap gap-1.5">
+            <div role="radiogroup" onKeyDown={moveWithArrows} aria-labelledby="confidence-label" className="mt-3 flex flex-wrap gap-1.5">
               {confidenceLevels.map((entry) => (
                 <button
                   key={entry.level}

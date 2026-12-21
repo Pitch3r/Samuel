@@ -7,6 +7,7 @@ import { ArrowRight, Calculator, ClipboardList } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { confidenceLevels, sampleSize, type ConfidenceLevel } from "@/lib/sample-size";
 import { cn } from "@/lib/utils";
+import { moveWithArrows } from "@/lib/keyboard";
 
 export function ToolsTeaser() {
   const [moe, setMoe] = useState(5);
@@ -47,7 +48,7 @@ export function ToolsTeaser() {
               <p id="teaser-confidence" className="text-sm font-semibold text-navy">
                 Confidence level
               </p>
-              <div role="radiogroup" aria-labelledby="teaser-confidence" className="mt-3 flex flex-wrap gap-1.5">
+              <div role="radiogroup" onKeyDown={moveWithArrows} aria-labelledby="teaser-confidence" className="mt-3 flex flex-wrap gap-1.5">
                 {confidenceLevels.map((entry) => (
                   <button
                     key={entry.level}

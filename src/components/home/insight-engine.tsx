@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/rea
 import { CircleCheck, Lightbulb, Layers, MessageCircleQuestion, MonitorSmartphone, Pause, Play } from "lucide-react";
 import { StatRing } from "@/components/brand/stat-ring";
 import { cn } from "@/lib/utils";
+import { moveWithArrows } from "@/lib/keyboard";
 
 const STAGES = [
   { key: "question", label: "Question", short: "Brief", icon: MessageCircleQuestion },
@@ -70,7 +71,7 @@ export function InsightEngine() {
           </div>
         </div>
 
-        <div role="tablist" aria-label="Engagement stages" className="mt-5 grid grid-cols-4 gap-1.5">
+        <div role="tablist" onKeyDown={moveWithArrows} aria-label="Engagement stages" className="mt-5 grid grid-cols-4 gap-1.5">
           {STAGES.map((stage, i) => {
             const Icon = stage.icon;
             const active = i === index;

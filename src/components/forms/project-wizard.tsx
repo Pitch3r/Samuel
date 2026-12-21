@@ -21,6 +21,7 @@ import {
   proposalSchema,
   timelineOptions,
 } from "@/lib/validation";
+import { moveWithArrows } from "@/lib/keyboard";
 
 const STORAGE_KEY = "primeresearch:proposal-draft";
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -259,7 +260,7 @@ export function ProjectWizard({ initialGoal, initialService }: { initialGoal?: s
                   <h2 className="font-display text-2xl font-bold text-navy">What do you need to know?</h2>
                   <p className="mt-2 text-slate">Choose the goal closest to yours. You can refine it in the next step.</p>
                 </div>
-                <div data-field="goal" role="radiogroup" aria-label="Your goal" className="grid gap-2.5 sm:grid-cols-2">
+                <div data-field="goal" role="radiogroup" onKeyDown={moveWithArrows} aria-label="Your goal" className="grid gap-2.5 sm:grid-cols-2">
                   {[...studyGoals.map((item) => ({ label: item.goal, icon: item.icon, service: item.service })), { label: OTHER_GOAL, icon: "compass" as const, service: "" }].map(
                     (option) => {
                       const isOn = values.goal === option.label;

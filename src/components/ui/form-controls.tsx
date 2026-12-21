@@ -3,6 +3,7 @@
 import { forwardRef, useId } from "react";
 import { Check, CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { moveWithArrows } from "@/lib/keyboard";
 
 export const controlClasses =
   "block w-full rounded-xl border border-mist bg-white px-4 py-3 text-[0.98rem] text-charcoal shadow-[0_1px_2px_rgb(11_36_71/0.04)] transition-[border-color,box-shadow] duration-200 placeholder:text-slate hover:border-slate/40 focus:border-blue focus:outline-none focus:ring-4 focus:ring-blue/15 aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger/15 disabled:cursor-not-allowed disabled:bg-cloud";
@@ -206,7 +207,7 @@ export function ChoiceChips({
 }) {
   const selected = Array.isArray(value) ? value : value ? [value] : [];
   return (
-    <div role={multiple ? "group" : "radiogroup"} aria-label={name} className="flex flex-wrap gap-2">
+    <div role={multiple ? "group" : "radiogroup"} aria-label={name} onKeyDown={multiple ? undefined : moveWithArrows} className="flex flex-wrap gap-2">
       {options.map((option) => {
         const isOn = selected.includes(option);
         return (

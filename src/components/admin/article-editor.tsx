@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
 import { articleCategories } from "@/lib/article-categories";
 import { cn, readingMinutes, slugify } from "@/lib/utils";
+import { moveWithArrows } from "@/lib/keyboard";
 
 export type EditableArticle = {
   id?: number;
@@ -96,7 +97,7 @@ export function ArticleEditor({ article, created }: { article: EditableArticle; 
             <label htmlFor="body" className="text-sm font-semibold text-navy">
               Article<span className="ml-0.5 text-blue">*</span>
             </label>
-            <div role="tablist" aria-label="Editor mode" className="flex gap-1 rounded-full bg-cloud p-1 ring-1 ring-mist">
+            <div role="tablist" onKeyDown={moveWithArrows} aria-label="Editor mode" className="flex gap-1 rounded-full bg-cloud p-1 ring-1 ring-mist">
               {(
                 [
                   ["write", "Write", PenLine],

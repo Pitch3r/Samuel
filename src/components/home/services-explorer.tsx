@@ -9,6 +9,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { services } from "@/content/services";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { moveWithArrows } from "@/lib/keyboard";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -27,7 +28,7 @@ export function ServicesExplorer() {
 
       {/* Desktop: interactive explorer. */}
       <div className="hidden overflow-hidden rounded-[1.75rem] border border-mist bg-white shadow-card lg:grid lg:grid-cols-[22rem_1fr] xl:grid-cols-[25rem_1fr]">
-        <div role="tablist" aria-label="Services" aria-orientation="vertical" className="border-r border-mist bg-cloud/60 p-3">
+        <div role="tablist" onKeyDown={moveWithArrows} aria-label="Services" aria-orientation="vertical" className="border-r border-mist bg-cloud/60 p-3">
           {services.map((item, index) => {
             const selected = index === active;
             return (

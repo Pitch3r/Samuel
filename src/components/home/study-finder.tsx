@@ -9,6 +9,7 @@ import { services } from "@/content/services";
 import { studyGoals } from "@/content/study-finder";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { moveWithArrows } from "@/lib/keyboard";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -19,7 +20,7 @@ export function StudyFinder() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.05fr] lg:gap-10">
-      <div role="radiogroup" aria-label="What do you need to know?" className="grid gap-2.5 sm:grid-cols-2">
+      <div role="radiogroup" onKeyDown={moveWithArrows} aria-label="What do you need to know?" className="grid gap-2.5 sm:grid-cols-2">
         {studyGoals.map((item) => {
           const isOn = item.key === selected;
           return (

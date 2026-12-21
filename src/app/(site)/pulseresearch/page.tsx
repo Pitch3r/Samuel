@@ -29,7 +29,12 @@ export const metadata: Metadata = {
 function pulseContacts() {
   return [
     pulse.email && { icon: Mail, label: "Email", value: pulse.email, href: `mailto:${pulse.email}` },
-    pulse.whatsapp && { icon: MessageCircle, label: "WhatsApp", value: pulse.phone, href: `https://wa.me/${pulse.whatsapp}` },
+    pulse.whatsapp && {
+      icon: MessageCircle,
+      label: "WhatsApp",
+      value: pulse.phone,
+      href: `https://wa.me/${pulse.whatsapp}?text=${encodeURIComponent("Hello PulseResearch, I would like support with my research.")}`,
+    },
     pulse.phone && { icon: Phone, label: "Phone", value: pulse.phone, href: `tel:${pulse.phoneHref}` },
     pulse.url && { icon: Globe, label: "Website", value: pulse.url.replace(/^https?:\/\//, ""), href: pulse.url },
   ].filter((item) => Boolean(item)) as { icon: typeof Mail; label: string; value: string; href: string }[];

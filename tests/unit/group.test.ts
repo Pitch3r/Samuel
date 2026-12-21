@@ -5,7 +5,7 @@ import { services } from "@/content/services";
 import { studyGoals } from "@/content/study-finder";
 import { icons } from "@/lib/icons";
 import { isAcademicRecord, isAcademicSubmission, STUDENT_CLIENT } from "@/lib/submission-fields";
-import { ACADEMIC_ENQUIRY, enquiryTypes } from "@/lib/validation";
+import { ACADEMIC_ENQUIRY, clientTypes, enquiryTypes } from "@/lib/validation";
 
 const thesisGoal = studyGoals.find((goal) => goal.partner === "pulseresearch");
 
@@ -36,8 +36,9 @@ describe("academic routing to PulseResearch", () => {
 });
 
 describe("PulseResearch content", () => {
-  it("offers the academic enquiry type in the contact form", () => {
+  it("offers the academic enquiry type and the student client type that route to PulseResearch", () => {
     expect(enquiryTypes).toContain(ACADEMIC_ENQUIRY);
+    expect(clientTypes).toContain(STUDENT_CLIENT);
   });
 
   it("routes the academic service and the thesis goal to PulseResearch", () => {
