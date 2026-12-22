@@ -3,6 +3,7 @@ import { site } from "@/config/site";
 import { pulseAudiences, pulseServices } from "@/content/pulse";
 import { services } from "@/content/services";
 import { studyGoals } from "@/content/study-finder";
+import { academicInbox } from "@/lib/email";
 import { icons } from "@/lib/icons";
 import { isAcademicRecord, isAcademicSubmission, STUDENT_CLIENT } from "@/lib/submission-fields";
 import { ACADEMIC_ENQUIRY, clientTypes, enquiryTypes } from "@/lib/validation";
@@ -57,5 +58,19 @@ describe("PulseResearch content", () => {
 
   it("uses only registered icons", () => {
     for (const item of [...pulseServices, ...pulseAudiences]) expect(item.icon in icons, item.icon).toBe(true);
+  });
+});
+
+describe("academic inbox", () => {
+  it("sends academic enquiries to PulseResearch's confirmed inbox by default", () => {
+    delete process.env.MAIL_TO_ACADEMIC;
+    expect(academicInbox()).toBe("research@pulseprodigy.com");
+    expect(academicInbox()).toBe(site.group.pulse.email);
+  });
+
+  it("can be pointed at another inbox", () => {
+    process.env.MAIL_TO_ACADEMIC = "academic@example.com";
+    expect(academicInbox()).toBe("academic@example.com");
+    delete process.env.MAIL_TO_ACADEMIC;
   });
 });
