@@ -26,13 +26,23 @@ export function Header() {
   const lastY = useRef(0);
 
   useEffect(() => {
+    // The bar slides away while the reader scrolls down and returns when they scroll up. Moves of
+    // a few pixels add up rather than count on their own, so the slow tail of a mouse wheel or
+    // trackpad scroll does not flick the bar back in.
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 12);
-      setHidden(y > 480 && y > lastY.current + 4);
-      if (y < lastY.current - 4) setHidden(false);
+      if (y <= 480) {
+        setHidden(false);
+        lastY.current = y;
+        return;
+      }
+      const moved = y - lastY.current;
+      if (Math.abs(moved) < 6) return;
+      setHidden(moved > 0);
       lastY.current = y;
     };
+    lastY.current = window.scrollY;
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);

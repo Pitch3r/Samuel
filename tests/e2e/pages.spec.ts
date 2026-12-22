@@ -74,3 +74,26 @@ test("main navigation works", async ({ page, isMobile }) => {
   await expect(page).toHaveURL(/\/sectors$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("sectors that shape Zambia");
 });
+
+test("the header stays hidden while you scroll down, however slowly, and returns when you scroll up", async ({ page }) => {
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  // Scrolls a set number of pixels per frame. Small steps are how the tail of a mouse wheel or trackpad flick arrives.
+  const scrollInSteps = (step: number, frames: number) =>
+    page.evaluate(
+      async ([step, frames]) => {
+        for (let i = 0; i < frames; i++) {
+          window.scrollBy({ top: step, behavior: "instant" });
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        }
+      },
+      [step, frames] as const,
+    );
+
+  await scrollInSteps(40, 25);
+  await expect(header).toHaveClass(/-translate-y-full/);
+  await scrollInSteps(2, 30);
+  await expect(header).toHaveClass(/-translate-y-full/);
+  await scrollInSteps(-2, 10);
+  await expect(header).not.toHaveClass(/-translate-y-full/);
+});
