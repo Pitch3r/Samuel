@@ -37,7 +37,7 @@ const fieldLabels: Record<string, string> = {
   location: "Based in",
 };
 
-const HIDDEN = new Set(["name", "email", "phone", "organisation", "consent", "company_website", "startedAt"]);
+const HIDDEN = new Set(["name", "email", "phone", "organisation", "consent", "company_website", "fillMs"]);
 
 function formatValue(key: string, value: unknown): string {
   if (Array.isArray(value)) {

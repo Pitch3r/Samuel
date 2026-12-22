@@ -106,6 +106,12 @@ export function ProjectWizard({ initialGoal, initialService }: { initialGoal?: s
   const [restored, setRestored] = useState(initial.restored);
   const form = useFormSubmit("/api/proposals");
   const topRef = useRef<HTMLDivElement>(null);
+  const { markRestored } = form;
+
+  // A visitor who comes back to saved answers may click straight through to send, which is not a bot.
+  useEffect(() => {
+    if (initial.restored) markRestored();
+  }, [initial.restored, markRestored]);
 
   useEffect(() => {
     try {

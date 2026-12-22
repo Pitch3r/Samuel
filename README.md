@@ -105,6 +105,7 @@ See `.env.example` for a ready-to-copy template.
 | `MAIL_FROM` | Sender, for example `Primeresearch Consultants <info@primeresearch.co.zm>` |
 | `MAIL_TO` | Inbox that receives new submission notifications |
 | `MAIL_TO_ACADEMIC` | Inbox for academic enquiries, which belong to PulseResearch. Empty sends them to `MAIL_TO`, tagged `[PulseResearch]` |
+| `TRUSTED_PROXY_HOPS` | Proxies in front of the app (default `1`). Rate limits use the visitor address that many places from the right of `X-Forwarded-For`, so it cannot be faked. Use `2` if Cloudflare sits in front of your own proxy. Run the app behind a proxy rather than exposed directly |
 
 ## Deployment
 

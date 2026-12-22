@@ -27,8 +27,8 @@ export async function readJson(request: Request): Promise<{ ok: true; data: unkn
     return { ok: false, response: json({ ok: false, error: "bad_request", message: "That submission is too large." }, 413) };
   }
   try {
-    const text = await request.text();
-    if (text.length > MAX_BODY_BYTES) {
+    const text = await readCapped(request, MAX_BODY_BYTES);
+    if (text === null) {
       return { ok: false, response: json({ ok: false, error: "bad_request", message: "That submission is too large." }, 413) };
     }
     return { ok: true, data: JSON.parse(text) };
@@ -37,10 +37,32 @@ export async function readJson(request: Request): Promise<{ ok: true; data: unkn
   }
 }
 
+/**
+ * Reads the body but stops as soon as it passes the limit, so a request sent without a
+ * Content-Length (chunked) cannot make the server hold an unbounded body in memory.
+ */
+async function readCapped(request: Request, limit: number): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 function stripMeta<T extends Record<string, unknown>>(data: T) {
   const rest: Record<string, unknown> = { ...data };
   delete rest.company_website;
-  delete rest.startedAt;
+  delete rest.fillMs;
   delete rest.consent;
   return rest;
 }
@@ -59,8 +81,10 @@ function academicAcknowledgement() {
   };
 }
 
-function firstName(name: string) {
-  return name.trim().split(/\s+/)[0] ?? name;
+/** "Dear Chanda" when the first word looks like a name; a plain "Hello" for anything else, such as a link. */
+function greetingFor(name: string) {
+  const first = name.trim().split(/\s+/)[0] ?? "";
+  return /^[\p{L}][\p{L}'-]{0,39}$/u.test(first) ? `Dear ${first}` : "Hello";
 }
 
 const acknowledgements: Record<SubmissionKind, { heading: string; lines: string[] }> = {
@@ -117,19 +141,23 @@ async function notify(kind: SubmissionKind, reference: string, record: { name: s
   const signOff = academic
     ? `${site.group.pulse.name}, part of the Primeresearch group\n${[site.group.pulse.email, site.group.pulse.phone].filter(Boolean).join(" · ")}`
     : `${site.name}\n${site.contact.email} · ${site.contact.phone}`;
-  const visitorRows = describePayload(payload);
-  const visitor = sendMail({
-    to: record.email,
-    subject: `${ack.heading} (${reference})`,
-    text: `Dear ${firstName(record.name)},\n\n${ack.lines.join("\n\n")}\n\nYour reference is ${reference}.\n\n${fieldsText(visitorRows)}\n\n${signOff}`,
-    html: emailLayout({
-      preheader: `Reference ${reference}. ${ack.lines[0]}`,
-      heading: ack.heading,
-      body: `<p style="margin:0 0 14px;">Dear ${escapeHtml(firstName(record.name))},</p>${ack.lines
-        .map((line) => `<p style="margin:0 0 14px;">${escapeHtml(line)}</p>`)
-        .join("")}<p style="margin:0 0 14px;">Your reference is <strong>${reference}</strong>. Here is a copy of what you sent:</p>${fieldsTable(visitorRows)}`,
-    }),
-  });
+  // The acknowledgement goes to whatever address was typed in, so it carries only fixed wording and the
+  // reference: nothing the sender wrote is repeated, and an hourly cap stops it being used to mass-mail.
+  const greeting = greetingFor(record.name);
+  const visitor = rateLimit("acknowledgements", { limit: 120, windowMs: 60 * 60 * 1000 }).ok
+    ? sendMail({
+        to: record.email,
+        subject: `${ack.heading} (${reference})`,
+        text: `${greeting},\n\n${ack.lines.join("\n\n")}\n\nYour reference is ${reference}.\n\n${signOff}`,
+        html: emailLayout({
+          preheader: `Reference ${reference}. ${ack.lines[0]}`,
+          heading: ack.heading,
+          body: `<p style="margin:0 0 14px;">${escapeHtml(greeting)},</p>${ack.lines
+            .map((line) => `<p style="margin:0 0 14px;">${escapeHtml(line)}</p>`)
+            .join("")}<p style="margin:0 0 14px;">Your reference is <strong>${reference}</strong>.</p>`,
+        }),
+      })
+    : Promise.reject(new Error("Hourly acknowledgement limit reached; the visitor was not emailed."));
 
   const results = await Promise.allSettled([team, visitor]);
   for (const result of results) {
@@ -173,7 +201,7 @@ export async function handleSubmission<S extends z.ZodType<Record<string, unknow
     phone?: string;
     organisation?: string;
     company_website?: string;
-    startedAt?: number;
+    fillMs?: number;
   };
   const reference = createReference();
 

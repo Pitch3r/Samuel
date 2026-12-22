@@ -7,6 +7,7 @@ import { ArticleEditor } from "@/components/admin/article-editor";
 import { ConfirmButton, PageTitle } from "@/components/admin/ui";
 import { getArticle } from "@/lib/admin-data";
 import { requireAdmin } from "@/lib/auth";
+import { lusakaDateInput } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Edit article" };
 
@@ -52,7 +53,7 @@ export default async function EditArticlePage({ params, searchParams }: Props) {
           body: article.body,
           status: article.status,
           featured: article.featured,
-          publishedAt: article.publishedAt ? article.publishedAt.slice(0, 10) : "",
+          publishedAt: article.publishedAt ? lusakaDateInput(article.publishedAt) : "",
         }}
       />
     </div>

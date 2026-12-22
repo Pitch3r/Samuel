@@ -37,20 +37,16 @@ export const metadata: Metadata = {
     "research training",
     "thesis statistical analysis Zambia",
   ],
+  // Only what every page shares. A page that sets no openGraph inherits this object whole,
+  // so a title, description, URL or canonical here would leak the home page's into every page.
   openGraph: {
     type: "website",
     siteName: site.name,
     locale: site.locale,
-    title: `${site.name} | ${site.tagline.replace(/\.$/, "")}`,
-    description: site.description,
-    url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} | ${site.tagline.replace(/\.$/, "")}`,
-    description: site.description,
   },
-  alternates: { canonical: "/" },
   formatDetection: { telephone: false },
 };
 

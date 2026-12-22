@@ -35,6 +35,14 @@ function NumberField({
   suffix?: string;
   hint?: string;
 }) {
+  // What is typed is kept as text until the field loses focus, so typing 80 is not clamped
+  // at the 8 on the way. The result follows along whenever the text is already in range.
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    const next = Number(draft);
+    if (draft !== null && draft.trim() !== "" && Number.isFinite(next)) onChange(Math.min(max, Math.max(min, next)));
+    setDraft(null);
+  };
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
@@ -45,13 +53,20 @@ function NumberField({
           <input
             type="number"
             aria-label={`${label} value`}
-            value={value}
+            value={draft ?? value}
             min={min}
             max={max}
             step={step}
+            onFocus={() => setDraft(String(value))}
             onChange={(event) => {
-              const next = Number(event.target.value);
-              if (!Number.isNaN(next)) onChange(Math.min(max, Math.max(min, next)));
+              const text = event.target.value;
+              setDraft(text);
+              const next = Number(text);
+              if (text.trim() !== "" && Number.isFinite(next) && next >= min && next <= max) onChange(next);
+            }}
+            onBlur={commit}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
             }}
             className="w-20 rounded-lg border border-mist bg-white px-2 py-1 text-right font-display text-sm font-bold text-blue tabular-nums focus:border-blue focus:ring-2 focus:ring-blue/15 focus:outline-none"
           />

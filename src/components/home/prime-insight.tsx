@@ -25,8 +25,8 @@ const ideas = [
 
 const facts = [
   { value: "8", label: "practice areas" },
-  { value: "10", label: "sectors served" },
-  { value: "10", label: "provinces covered" },
+  { value: "10", label: "sectors of expertise" },
+  { value: "10", label: "provinces we work in" },
   { value: "6", label: "stage quality method" },
 ];
 

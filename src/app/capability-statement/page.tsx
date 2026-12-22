@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { ArrowLeft, Check } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
@@ -25,7 +26,9 @@ function Heading({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function CapabilityStatementPage() {
+export default async function CapabilityStatementPage() {
+  // Rendered when it is requested, so the date printed on the statement is the day it is downloaded.
+  await connection();
   const today = formatDate(new Date());
   return (
     <div className="min-h-dvh bg-cloud py-8 print:bg-white print:py-0">

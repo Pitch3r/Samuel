@@ -1,9 +1,24 @@
 import { createHash, randomInt } from "node:crypto";
 
+/**
+ * The visitor's IP address, for rate limiting. Each proxy in front of the app appends the
+ * address it received the request from to X-Forwarded-For, so entries a visitor sends
+ * themselves come first and can be faked, while the last ones were added by your own
+ * proxies. TRUSTED_PROXY_HOPS (default 1) is how many proxies sit in front of the app;
+ * the address that many places from the right is the visitor's.
+ */
 export function clientIp(headers: Headers) {
-  const forwarded = headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]!.trim();
-  return headers.get("x-real-ip") ?? headers.get("cf-connecting-ip") ?? "unknown";
+  const chain = (headers.get("x-forwarded-for") ?? "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (chain.length) return chain[Math.max(0, chain.length - trustedProxyHops())]!;
+  return headers.get("x-real-ip")?.trim() || "unknown";
+}
+
+function trustedProxyHops() {
+  const hops = Number(process.env.TRUSTED_PROXY_HOPS ?? 1);
+  return Number.isInteger(hops) && hops >= 1 ? hops : 1;
 }
 
 /** One-way hash so we can spot abuse without storing raw IP addresses. */

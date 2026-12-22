@@ -47,4 +47,16 @@ describe("marginOfError", () => {
     expect(zFor(90)).toBeCloseTo(1.645, 3);
     expect(zFor(99)).toBeCloseTo(2.576, 3);
   });
+
+  it("agrees with the margin of error mode when population and design effect are both set", () => {
+    const result = sampleSize({ marginOfError: 0.05, confidence: 95, population: 500, designEffect: 2 });
+    expect(result.completes).toBe(304);
+    expect(marginOfError({ sample: result.completes, confidence: 95, population: 500, designEffect: 2 })).toBeLessThanOrEqual(0.05);
+  });
+
+  it("never plans to approach more people than the population", () => {
+    const result = sampleSize({ marginOfError: 0.05, confidence: 95, population: 100, designEffect: 2, responseRate: 0.5 });
+    expect(result.completes).toBeLessThanOrEqual(100);
+    expect(result.toApproach).toBeLessThanOrEqual(100);
+  });
 });

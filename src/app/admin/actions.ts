@@ -26,8 +26,10 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
 
   const ip = clientIp(await headers());
   const limit = rateLimit(`login:${ip}`, { limit: 5, windowMs: 15 * 60 * 1000 });
-  if (!limit.ok) {
-    return { error: `Too many sign-in attempts. Please try again in ${Math.ceil(limit.retryAfter / 60)} minutes.` };
+  // A ceiling across all addresses, so guessing from many addresses at once is slowed too.
+  const overall = limit.ok ? rateLimit("login:all", { limit: 50, windowMs: 15 * 60 * 1000 }) : limit;
+  if (!overall.ok) {
+    return { error: `Too many sign-in attempts. Please try again in ${Math.ceil(overall.retryAfter / 60)} minutes.` };
   }
 
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -120,7 +122,14 @@ const articleSchema = z.object({
   body: z.string().trim().min(100, { error: "The article body needs at least 100 characters." }).max(100000),
   status: z.enum(["draft", "published"]),
   featured: z.boolean().default(false),
-  publishedAt: z.string().trim().optional().default(""),
+  publishedAt: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || (/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T08:00:00+02:00`))), {
+      error: "Please choose a valid date.",
+    })
+    .optional()
+    .default(""),
 });
 
 export type ArticleState =

@@ -35,7 +35,7 @@ export function Footer() {
           <div>
             <NewsletterForm source="footer" />
             <p className="pl-5 text-xs text-white/50">
-              No spam. Unsubscribe in one click. Read our{" "}
+              No spam. Unsubscribe at any time. Read our{" "}
               <Link href="/privacy" className="underline underline-offset-2 hover:text-white">
                 privacy notice
               </Link>

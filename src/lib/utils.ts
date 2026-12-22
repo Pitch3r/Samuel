@@ -46,6 +46,13 @@ export function formatDateTime(value: string | number | Date) {
   return dateTimeFormatter.format(new Date(value));
 }
 
+const dateInputFormatter = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Africa/Lusaka" });
+
+/** "YYYY-MM-DD" for a date input, on the Lusaka calendar (a UTC slice can be a day early). */
+export function lusakaDateInput(value: string | number | Date) {
+  return dateInputFormatter.format(new Date(value));
+}
+
 export function slugify(value: string) {
   return value
     .toLowerCase()

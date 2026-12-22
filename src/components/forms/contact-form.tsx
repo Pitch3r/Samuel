@@ -37,7 +37,7 @@ export function ContactForm({ defaultType }: { defaultType?: string }) {
       <FormSuccess
         title="Thank you. Your message is with us."
         reference={form.reference}
-        message="A researcher will reply within one working day. We have also sent a copy of your message to your email address."
+        message="A researcher will reply within one working day. We have also emailed you a confirmation with your reference."
         onReset={() => {
           setValues(initial);
           form.reset();

@@ -26,6 +26,20 @@ test("newsletter sign-up in the footer", async ({ page }) => {
   await expect(page.locator("footer").getByText(/You are subscribed/)).toBeVisible();
 });
 
+test("unsubscribe links ask first, so mail scanners cannot unsubscribe anyone", async ({ page, request }) => {
+  // Opening the link only redirects to a confirmation page, with an address relative to the site.
+  const opened = await request.get("/api/newsletter/unsubscribe?token=sample-token", { maxRedirects: 0 });
+  expect(opened.status()).toBe(303);
+  expect(opened.headers()["location"]).toBe("/newsletter/unsubscribe?token=sample-token");
+
+  await page.goto("/newsletter/unsubscribe?token=sample-token");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Unsubscribe from our newsletter?");
+  await page.getByRole("button", { name: "Unsubscribe" }).click();
+  // The token is made up, so the confirmation reports that no subscription matched.
+  await expect(page).toHaveURL(/\/newsletter\/unsubscribed\?status=invalid$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("We could not find that subscription.");
+});
+
 test("sample size calculator computes and explains results", async ({ page }) => {
   await page.goto("/tools/sample-size-calculator");
   await page.getByLabel("Margin of error value").fill("3");

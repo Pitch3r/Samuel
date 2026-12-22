@@ -36,7 +36,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: service.title,
     description,
     alternates: { canonical: `/services/${service.slug}` },
-    openGraph: { title: `${service.title} | ${site.name}`, description, url: `/services/${service.slug}` },
+    // A page's openGraph replaces the layout's whole, so the shared fields are repeated here.
+    openGraph: {
+      type: "website",
+      siteName: site.name,
+      locale: site.locale,
+      title: `${service.title} | ${site.name}`,
+      description,
+      url: `/services/${service.slug}`,
+    },
   };
 }
 

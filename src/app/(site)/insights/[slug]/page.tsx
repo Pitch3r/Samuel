@@ -35,6 +35,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: `/insights/${article.slug}` },
     openGraph: {
       type: "article",
+      siteName: site.name,
+      locale: site.locale,
       title: article.title,
       description,
       url: `/insights/${article.slug}`,
@@ -75,6 +77,8 @@ export default async function ArticlePage({ params }: Props) {
           datePublished: article.publishedAt,
           dateModified: article.updatedAt,
           articleSection: article.category,
+          // The article's own social image has a build-specific address, so point to the site's stable one.
+          image: absoluteUrl("/opengraph-image"),
           author: { "@type": "Organization", name: article.author, url: site.url },
           publisher: { "@id": `${site.url}/#organization` },
           mainEntityOfPage: url,

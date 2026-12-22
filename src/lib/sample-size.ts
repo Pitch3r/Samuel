@@ -69,15 +69,20 @@ export function sampleSize({
 
   const z = zFor(confidence);
   const n0 = (z * z * proportion * (1 - proportion)) / (marginOfError * marginOfError);
-  const finite = population && Number.isFinite(population) && population > 0;
-  const corrected = ceilClean(finite ? n0 / (1 + (n0 - 1) / population) : n0);
-  const completes = ceilClean(corrected * designEffect);
-  const capped = finite ? Math.min(completes, Math.ceil(population)) : completes;
+  const finite = Boolean(population && Number.isFinite(population) && population > 0);
+  // The design effect comes before the finite population correction, the same order as
+  // marginOfError() below, so the calculator's two modes agree. As in the worked guide, the
+  // base sample is rounded up before it is multiplied (385 becomes 770 at a design effect of 2).
+  const inflated = designEffect === 1 ? n0 : ceilClean(n0) * designEffect;
+  const completes = ceilClean(finite ? inflated / (1 + (inflated - 1) / population!) : inflated);
+  const capped = finite ? Math.min(completes, Math.ceil(population!)) : completes;
+  const toApproach = ceilClean(capped / responseRate);
 
   return {
     base: ceilClean(n0),
     completes: capped,
-    toApproach: ceilClean(capped / responseRate),
+    // Nobody can approach more people than the population holds.
+    toApproach: finite ? Math.min(toApproach, Math.ceil(population!)) : toApproach,
   };
 }
 

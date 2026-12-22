@@ -78,8 +78,8 @@ Not everyone you select will take part. Divide your target by the response rate 
 
 1. Agree the margin of error and confidence level.
 2. Calculate the starting sample, with p = 0.5 by default.
-3. Apply the finite population correction if the population is small.
-4. Multiply by the design effect for clustered samples.
+3. Multiply by the design effect for clustered samples.
+4. Apply the finite population correction if the population is small.
 5. Repeat for each subgroup you must report on.
 6. Divide by the expected response rate.
 
