@@ -91,6 +91,8 @@ export function Header() {
           solid
             ? "border-b border-mist/80 bg-white/90 shadow-[0_10px_30px_-20px_rgb(11_36_71/0.35)] backdrop-blur-xl"
             : "on-dark border-b border-transparent bg-transparent",
+          // The shadow reaches below the bar, so it would leave a grey band at the top of the window once the bar slides away.
+          hidden && !megaOpen && !mobileOpen && "shadow-none",
         )}
         onMouseLeave={scheduleClose}
       >
