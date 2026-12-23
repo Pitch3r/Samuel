@@ -20,7 +20,13 @@ export function StudyFinder() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.05fr] lg:gap-10">
-      <div role="radiogroup" onKeyDown={moveWithArrows} aria-label="What do you need to know?" className="grid gap-2.5 sm:grid-cols-2">
+      {/* The cards keep their own height. Stretched to match the result panel, they would jump under the pointer whenever a goal changed it. */}
+      <div
+        role="radiogroup"
+        onKeyDown={moveWithArrows}
+        aria-label="What do you need to know?"
+        className="grid gap-2.5 sm:grid-cols-2 lg:auto-rows-[minmax(7rem,auto)] lg:self-start"
+      >
         {studyGoals.map((item) => {
           const isOn = item.key === selected;
           return (

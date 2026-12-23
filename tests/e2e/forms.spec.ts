@@ -91,6 +91,19 @@ test("study finder leads into a pre-filled proposal wizard that submits", async 
   await expect(page.getByText("Thank you. Your brief is with us.")).toBeVisible();
 });
 
+test("picking a study goal does not move the cards under the pointer", async ({ page }) => {
+  await page.goto("/");
+  const finder = page.locator("#study-finder");
+  const card = finder.getByRole("radio", { name: "Get support with my thesis or paper" });
+  await card.scrollIntoViewIfNeeded();
+  // Where the card sits inside its column, so nothing elsewhere on the page can affect the measurement.
+  const offset = () => card.evaluate((el) => Math.round(el.getBoundingClientRect().top - el.parentElement!.getBoundingClientRect().top));
+  const before = await offset();
+  await card.click();
+  await expect(finder.getByRole("link", { name: "Contact PulseResearch" })).toBeVisible();
+  expect(await offset()).toBe(before);
+});
+
 test("training enquiry pre-selects the chosen course", async ({ page }) => {
   await page.goto("/training");
   const main = page.getByRole("main");
