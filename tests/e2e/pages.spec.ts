@@ -45,6 +45,16 @@ test("every page in the sitemap renders cleanly", async ({ page, request }) => {
   }
 });
 
+test.describe("before scripts run", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the calculator chart does not make the page wider than a phone", async ({ page }) => {
+    await page.goto("/tools/sample-size-calculator");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+});
+
 test("unknown pages show the branded 404", async ({ page }) => {
   const response = await page.goto("/this-page-does-not-exist");
   expect(response?.status()).toBe(404);
