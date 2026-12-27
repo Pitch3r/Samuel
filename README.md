@@ -159,12 +159,12 @@ The end-to-end suite covers every page, the forms and wizard, the calculator, th
 
 ## Before launch
 
-- [ ] Replace the placeholder email, phone number and address in `src/config/site.ts` (the brand kit's details are placeholders, including the domain)
+- [ ] Replace the placeholder street address in `src/config/site.ts` (`contact.address` and `contact.mapUrl`) and check that the web address is yours. The phone number and email are confirmed
 - [ ] Add your PACRA registration, TPIN and data protection registration numbers in `src/config/site.ts`
 - [ ] Register with the Office of the Data Protection Commissioner if you have not already, and ask a legal adviser to review `src/content/legal.ts`
 - [ ] Set `ADMIN_EMAIL`, a strong `ADMIN_PASSWORD` and `SESSION_SECRET` on the server
 - [ ] Configure SMTP so the team receives notifications, then send a test enquiry
-- [ ] Add your LinkedIn and Facebook page addresses, and a WhatsApp number if you use one
+- [ ] Add your LinkedIn and Facebook page addresses
 - [ ] Add PulseResearch's website address to `site.group.pulse.url` (`src/config/site.ts`) once it is live. Its email, phone and WhatsApp are confirmed, and academic enquiries already go to its inbox
 - [ ] Review the course durations, typical timelines and commitments so they match how you work
 - [ ] Optionally add real photographs of your team and fieldwork, following the brand photography guidance

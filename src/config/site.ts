@@ -1,10 +1,10 @@
 /**
  * Central site configuration.
  *
- * IMPORTANT: the contact details below are the placeholders supplied in the
- * brand kit ("Every contact detail in this kit is a placeholder"). Replace them
- * with the real details before launch. Optional fields left empty are hidden
- * on the site automatically.
+ * The owner confirmed the phone number and email address below in December
+ * 2026. The street address and map link are still the brand kit's placeholders:
+ * replace them before launch. Optional fields left empty are hidden on the site
+ * automatically.
  */
 export const site = {
   name: "Primeresearch Consultants",
@@ -28,10 +28,10 @@ export const site = {
 
   contact: {
     email: "info@primeresearch.co.zm",
-    phone: "+260 97 000 0000",
-    phoneHref: "+260970000000",
+    phone: "+260 970 304 143",
+    phoneHref: "+260970304143",
     /** International format without "+", e.g. "260970000000". Empty hides WhatsApp links. */
-    whatsapp: "",
+    whatsapp: "260970304143",
     address: {
       street: "Plot 000, Great East Road",
       city: "Lusaka",
