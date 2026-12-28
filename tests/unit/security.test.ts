@@ -109,6 +109,12 @@ describe("renderMarkdown", () => {
     expect(html).toContain('<h2 id="first-part">');
   });
 
+  it("lets email links wrap between the parts of the address, never inside a word", () => {
+    const { html } = renderMarkdown("Write to info@primeresearchconsultants.co.zm or [call us](tel:+260970304143).");
+    expect(html).toMatch(/<a [^>]*href="mailto:info@primeresearchconsultants\.co\.zm">info@<wbr>primeresearchconsultants<wbr>\.co\.zm<\/a>/);
+    expect(html).toContain('<a href="tel:+260970304143">call us</a>');
+  });
+
   it("wraps tables for horizontal scrolling and opens external links safely", () => {
     const { html } = renderMarkdown("| A | B |\n| --- | --- |\n| 1 | 2 |\n\n[site](https://example.com)");
     expect(html).toContain('<div class="table-wrap"><table>');

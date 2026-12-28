@@ -6,6 +6,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { PageHero } from "@/components/sections/page-hero";
 import { Accordion } from "@/components/ui/accordion";
 import { Container, Section } from "@/components/ui/container";
+import { EmailText } from "@/components/ui/email-text";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { fullAddress, site } from "@/config/site";
 import { generalFaqs } from "@/content/faqs";
@@ -31,7 +32,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const { enquiry } = await searchParams;
   const defaultType = typeof enquiry === "string" ? presetEnquiries[enquiry] : undefined;
   const details = [
-    { icon: Mail, label: "Email", value: site.contact.email, href: `mailto:${site.contact.email}` },
+    { icon: Mail, label: "Email", value: <EmailText email={site.contact.email} />, href: `mailto:${site.contact.email}` },
     { icon: Phone, label: "Phone", value: site.contact.phone, href: `tel:${site.contact.phoneHref}` },
     ...(site.contact.whatsapp
       ? [{ icon: MessageCircle, label: "WhatsApp", value: "Chat with us", href: `https://wa.me/${site.contact.whatsapp}` }]
@@ -65,7 +66,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             </Reveal>
 
             <Reveal delay={0.1} className="space-y-5 lg:pt-14">
-              <div className="on-dark rounded-[1.75rem] bg-navy p-7 text-white sm:p-8">
+              <div className="on-dark rounded-[1.75rem] bg-navy p-6 text-white sm:p-8">
                 <p className="font-display text-lg font-bold text-white">Contact details</p>
                 <ul className="mt-6 space-y-5">
                   {details.map((item) => {

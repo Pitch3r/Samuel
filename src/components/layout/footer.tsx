@@ -4,6 +4,7 @@ import { Logo } from "@/components/brand/logo";
 import { PulseLogo } from "@/components/brand/pulse-logo";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
 import { SocialLinks } from "@/components/layout/social-links";
+import { EmailText } from "@/components/ui/email-text";
 import { footerNav, fullAddress, site } from "@/config/site";
 import { services } from "@/content/services";
 
@@ -54,7 +55,7 @@ export function Footer() {
               <li>
                 <a href={`mailto:${site.contact.email}`} className="flex items-center gap-3 transition-colors hover:text-white">
                   <Mail className="size-4 shrink-0 text-gold" strokeWidth={1.75} aria-hidden="true" />
-                  {site.contact.email}
+                  <EmailText email={site.contact.email} />
                 </a>
               </li>
               <li>

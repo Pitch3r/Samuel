@@ -63,6 +63,11 @@ export function slugify(value: string) {
     .slice(0, 80);
 }
 
+/** Splits an email address where it may wrap: after the "@" and before the first dot of the domain. */
+export function emailBreaks(email: string) {
+  return email.match(/^([^@]+@)([^.]+)(.+)$/)?.slice(1) ?? [email];
+}
+
 export function readingMinutes(markdown: string) {
   const words = markdown.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 220));

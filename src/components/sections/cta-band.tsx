@@ -3,6 +3,7 @@ import { PrimeArc } from "@/components/brand/prime-arc";
 import { Reveal } from "@/components/motion/reveal";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { EmailText } from "@/components/ui/email-text";
 import { site } from "@/config/site";
 
 type CtaLink = { label: string; href: string };
@@ -50,10 +51,10 @@ export function CtaBand({
                     {secondary.label}
                   </ButtonLink>
                 </div>
-                <div className="flex flex-col gap-2 text-sm text-white/70 sm:flex-row sm:gap-6 lg:justify-end">
+                <div className="flex flex-col gap-2 text-sm text-white/70 sm:flex-row sm:flex-wrap sm:gap-x-6 lg:justify-end">
                   <a href={`mailto:${contact.email}`} className="inline-flex items-center gap-2 hover:text-white">
                     <Mail className="size-4 text-gold" aria-hidden="true" />
-                    {contact.email}
+                    <EmailText email={contact.email} />
                   </a>
                   <a href={`tel:${contact.phoneHref}`} className="inline-flex items-center gap-2 hover:text-white">
                     <Phone className="size-4 text-gold" aria-hidden="true" />

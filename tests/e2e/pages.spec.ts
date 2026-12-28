@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { site } from "@/config/site";
 
 const DASHES = /[–—]/;
 
@@ -52,6 +53,38 @@ test.describe("before scripts run", () => {
     await page.goto("/tools/sample-size-calculator");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
+  });
+});
+
+test.describe("on the narrowest phones", () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  // The page-wide check above misses text that spills out of a card or is cut off at the edge of the screen.
+  test("email addresses wrap inside their boxes and never split a word", async ({ page }) => {
+    for (const path of ["/", "/contact", "/start-a-project", "/pulseresearch", "/privacy", "/terms", "/newsletter/unsubscribe", "/newsletter/unsubscribed"]) {
+      await page.goto(path);
+      const { shown, broken } = await page.evaluate((emails) => {
+        const shown = Array.from(document.querySelectorAll("a, span")).filter(
+          (el) => emails.includes(el.textContent ?? "") && !el.querySelector(":not(wbr)") && el.checkVisibility(),
+        );
+        const broken = shown.filter((el) => {
+          let box = el.parentElement!;
+          while (getComputedStyle(box).display.startsWith("inline")) box = box.parentElement!;
+          const edge = box.getBoundingClientRect().right - parseFloat(getComputedStyle(box).paddingRight);
+          return Array.from(el.childNodes)
+            .filter((node) => node.nodeType === Node.TEXT_NODE)
+            .some((node) => {
+              const range = document.createRange();
+              range.selectNodeContents(node);
+              const lines = range.getClientRects();
+              return lines.length > 1 || lines[0].right > edge + 1;
+            });
+        });
+        return { shown: shown.length, broken: broken.length };
+      }, [site.contact.email, site.group.pulse.email] as string[]);
+      expect.soft(shown, `${path} shows an email address`).toBeGreaterThan(0);
+      expect.soft(broken, `${path} breaks an email address`).toBe(0);
+    }
   });
 });
 

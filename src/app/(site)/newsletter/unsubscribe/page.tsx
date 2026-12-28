@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/sections/page-hero";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { EmailText } from "@/components/ui/email-text";
 import { site } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -20,7 +21,11 @@ export default async function UnsubscribePage({ searchParams }: Props) {
       <PageHero
         eyebrow={site.newsletterName}
         title="We could not find that subscription."
-        lead={`The link may be incomplete. If you keep receiving emails, write to us at ${site.contact.email} and we will remove you.`}
+        lead={
+          <>
+            The link may be incomplete. If you keep receiving emails, write to us at <EmailText email={site.contact.email} /> and we will remove you.
+          </>
+        }
       >
         <ButtonLink href="/" variant="gold" size="lg" arrow>
           Back to the home page

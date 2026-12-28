@@ -10,6 +10,7 @@ import { FaqJsonLd, JsonLd } from "@/components/seo/json-ld";
 import { Accordion } from "@/components/ui/accordion";
 import { ButtonLink } from "@/components/ui/button";
 import { Container, Section } from "@/components/ui/container";
+import { EmailText } from "@/components/ui/email-text";
 import { Icon } from "@/components/ui/icon";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { site } from "@/config/site";
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 /** Ways to reach PulseResearch; empty details are left out. */
 function pulseContacts() {
   return [
-    pulse.email && { icon: Mail, label: "Email", value: pulse.email, href: `mailto:${pulse.email}` },
+    pulse.email && { icon: Mail, label: "Email", value: <EmailText email={pulse.email} />, href: `mailto:${pulse.email}` },
     pulse.whatsapp && {
       icon: MessageCircle,
       label: "WhatsApp",
@@ -37,7 +38,7 @@ function pulseContacts() {
     },
     pulse.phone && { icon: Phone, label: "Phone", value: pulse.phone, href: `tel:${pulse.phoneHref}` },
     pulse.url && { icon: Globe, label: "Website", value: pulse.url.replace(/^https?:\/\//, ""), href: pulse.url },
-  ].filter((item) => Boolean(item)) as { icon: typeof Mail; label: string; value: string; href: string }[];
+  ].filter((item) => Boolean(item)) as { icon: typeof Mail; label: string; value: React.ReactNode; href: string }[];
 }
 
 export default function PulseResearchPage() {

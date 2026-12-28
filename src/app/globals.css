@@ -131,6 +131,8 @@
     background-color: var(--color-white);
     color: var(--color-charcoal);
     font-family: var(--font-sans);
+    /* A word longer than its line wraps instead of widening the page. */
+    overflow-wrap: break-word;
     font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

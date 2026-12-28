@@ -10,6 +10,7 @@ import { PulseLogo } from "@/components/brand/pulse-logo";
 import { ButtonLink } from "@/components/ui/button";
 import { mainNav, site } from "@/config/site";
 import { services } from "@/content/services";
+import { EmailText } from "@/components/ui/email-text";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
@@ -414,7 +415,7 @@ function MobileMenu({ open, onClose, isActive }: { open: boolean; onClose: () =>
               </div>
               <div className="mt-10 space-y-3 text-sm text-white/75">
                 <a href={`mailto:${site.contact.email}`} className="flex items-center gap-3 hover:text-white">
-                  <Mail className="size-4 text-gold" aria-hidden="true" /> {site.contact.email}
+                  <Mail className="size-4 text-gold" aria-hidden="true" /> <EmailText email={site.contact.email} />
                 </a>
                 <a href={`tel:${site.contact.phoneHref}`} className="flex items-center gap-3 hover:text-white">
                   <Phone className="size-4 text-gold" aria-hidden="true" /> {site.contact.phone}
