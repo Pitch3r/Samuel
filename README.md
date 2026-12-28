@@ -97,7 +97,7 @@ See `.env.example` for a ready-to-copy template.
 | Variable | Purpose |
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Public address used in links, emails, the sitemap and social cards |
-| `DATABASE_URL` | `file:./data/primeresearch.db` (default) or a `libsql://` Turso address |
+| `DATABASE_URL` | `file:./data/primeresearch.db` (default) or a `libsql://` Turso address. On Hostinger, use a full path outside the app's folder (see Deployment) |
 | `DATABASE_AUTH_TOKEN` | Turso token, if you use Turso |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Dashboard sign-in. The password must be 12 or more characters in production |
 | `SESSION_SECRET` | Random string of 32 or more characters used to sign admin sessions |
@@ -122,7 +122,7 @@ The site needs a Node.js server. Choose one of these options.
    npm start          # listens on port 3000, or $PORT
    ```
 
-3. Make sure the `data/` folder is on persistent storage and is included in your backups.
+3. Keep the database outside the app's folder. Hostinger replaces that folder on every deployment, and the default location inside it would lose every enquiry. Set `DATABASE_URL` to a full path elsewhere in the account, for example `file:/home/<account>/domains/primeresearchconsultants.co.zm/data/primeresearch.db`. The folder is created on first use. Include it in your backups.
 4. Point your domain at the app and enable HTTPS.
 
 ### Option 2: Docker
@@ -164,6 +164,7 @@ The end-to-end suite covers every page, the forms and wizard, the calculator, th
 - [ ] Register with the Office of the Data Protection Commissioner if you have not already, and ask a legal adviser to review `src/content/legal.ts`
 - [ ] Set `ADMIN_EMAIL`, a strong `ADMIN_PASSWORD` and `SESSION_SECRET` on the server
 - [ ] Configure SMTP so the team receives notifications, then send a test enquiry
+- [ ] Deploy a second time and check that the test enquiry is still in the dashboard, which proves the database sits outside the app's folder
 - [ ] Add your LinkedIn and Facebook page addresses
 - [ ] Add PulseResearch's website address to `site.group.pulse.url` (`src/config/site.ts`) once it is live. Its email, phone and WhatsApp are confirmed, and academic enquiries already go to its inbox
 - [ ] Review the course durations, typical timelines and commitments so they match how you work
