@@ -102,7 +102,7 @@ See `.env.example` for a ready-to-copy template.
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Dashboard sign-in. The password must be 12 or more characters in production |
 | `SESSION_SECRET` | Random string of 32 or more characters used to sign admin sessions |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Outgoing email. For Hostinger mail: `smtp.hostinger.com`, `465`, `true` |
-| `MAIL_FROM` | Sender, for example `Primeresearch Consultants <info@primeresearch.co.zm>` |
+| `MAIL_FROM` | Sender, for example `Primeresearch Consultants <info@primeresearchconsultants.co.zm>` |
 | `MAIL_TO` | Inbox that receives new submission notifications |
 | `MAIL_TO_ACADEMIC` | Inbox for academic enquiries, which belong to PulseResearch. Empty sends them to PulseResearch's email in `src/config/site.ts` (research@pulseprodigy.com), tagged `[PulseResearch]` |
 | `TRUSTED_PROXY_HOPS` | Proxies in front of the app (default `1`). Rate limits use the visitor address that many places from the right of `X-Forwarded-For`, so it cannot be faked. Use `2` if Cloudflare sits in front of your own proxy. Run the app behind a proxy rather than exposed directly |
@@ -159,7 +159,7 @@ The end-to-end suite covers every page, the forms and wizard, the calculator, th
 
 ## Before launch
 
-- [ ] Check that the web address is yours. The phone number and email are confirmed, and the address shows as Lusaka, Zambia. To add a street, set `contact.address.street` and `contact.mapUrl` in `src/config/site.ts`
+- [ ] Point primeresearchconsultants.co.zm (registered through Zamnet) at the host. Create the info@primeresearchconsultants.co.zm mailbox if it does not exist yet, because the site shows that address and sends enquiries to it. The phone number is confirmed, and the address shows as Lusaka, Zambia. To add a street, set `contact.address.street` and `contact.mapUrl` in `src/config/site.ts`
 - [ ] Add your PACRA registration, TPIN and data protection registration numbers in `src/config/site.ts`
 - [ ] Register with the Office of the Data Protection Commissioner if you have not already, and ask a legal adviser to review `src/content/legal.ts`
 - [ ] Set `ADMIN_EMAIL`, a strong `ADMIN_PASSWORD` and `SESSION_SECRET` on the server
@@ -168,7 +168,7 @@ The end-to-end suite covers every page, the forms and wizard, the calculator, th
 - [ ] Add PulseResearch's website address to `site.group.pulse.url` (`src/config/site.ts`) once it is live. Its email, phone and WhatsApp are confirmed, and academic enquiries already go to its inbox
 - [ ] Review the course durations, typical timelines and commitments so they match how you work
 - [ ] Optionally add real photographs of your team and fieldwork, following the brand photography guidance
-- [ ] Submit `https://your-domain/sitemap.xml` to Google Search Console
+- [ ] Submit `https://www.primeresearchconsultants.co.zm/sitemap.xml` to Google Search Console
 
 ## Project structure
 

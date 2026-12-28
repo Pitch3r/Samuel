@@ -1,8 +1,9 @@
 /**
  * Central site configuration.
  *
- * The owner confirmed the phone number and email address below in December
- * 2026, and chose to show the address as Lusaka, Zambia with no street.
+ * The owner confirmed the domain and phone number below in December 2026, and
+ * chose to show the address as Lusaka, Zambia with no street. They own
+ * primeresearchconsultants.co.zm only, not the shorter primeresearch.co.zm.
  * Optional fields left empty are hidden on the site automatically.
  */
 export const site = {
@@ -21,12 +22,12 @@ export const site = {
     "Primeresearch Consultants: market research, opinion polling, evaluation and data analysis in Zambia. Evidence-led insight at every level of research.",
   intro:
     "Primeresearch Consultants is a Zambian research and advisory firm specialising in market research, public opinion polling, evaluation and data analysis. We support research at every level, from national studies to individual scholarship through our academic company, PulseResearch, with one discipline throughout: clear questions, sound methods, and findings you can act on.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.primeresearch.co.zm").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.primeresearchconsultants.co.zm").replace(/\/$/, ""),
   locale: "en_ZM",
   newsletterName: "The Prime Insight",
 
   contact: {
-    email: "info@primeresearch.co.zm",
+    email: "info@primeresearchconsultants.co.zm",
     phone: "+260 970 304 143",
     phoneHref: "+260970304143",
     /** International format without "+", e.g. "260970000000". Empty hides WhatsApp links. */
