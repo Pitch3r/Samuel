@@ -1,6 +1,6 @@
 import "server-only";
 import nodemailer, { type Transporter } from "nodemailer";
-import { site } from "@/config/site";
+import { fullAddress, site } from "@/config/site";
 import { escapeHtml } from "@/lib/request";
 
 let transporter: Transporter | null | undefined;
@@ -93,7 +93,7 @@ ${
 <tr><td style="padding:28px 36px 32px;">
 <p style="margin:0;border-top:1px solid #E3E8EF;padding-top:20px;font-size:12px;line-height:1.6;color:#5B6B7F;">
 ${escapeHtml(site.name)} · ${escapeHtml(site.tagline)}<br>
-${escapeHtml(site.contact.address.street)}, ${escapeHtml(site.contact.address.city)}, ${escapeHtml(site.contact.address.country)} · ${escapeHtml(site.contact.phone)}<br>
+${escapeHtml(fullAddress)} · ${escapeHtml(site.contact.phone)}<br>
 ${escapeHtml(site.legal.line)}
 </p>
 </td></tr>

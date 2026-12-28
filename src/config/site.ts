@@ -2,9 +2,8 @@
  * Central site configuration.
  *
  * The owner confirmed the phone number and email address below in December
- * 2026. The street address and map link are still the brand kit's placeholders:
- * replace them before launch. Optional fields left empty are hidden on the site
- * automatically.
+ * 2026, and chose to show the address as Lusaka, Zambia with no street.
+ * Optional fields left empty are hidden on the site automatically.
  */
 export const site = {
   name: "Primeresearch Consultants",
@@ -33,13 +32,14 @@ export const site = {
     /** International format without "+", e.g. "260970000000". Empty hides WhatsApp links. */
     whatsapp: "260970304143",
     address: {
-      street: "Plot 000, Great East Road",
+      /** Leave empty to show the city and country only. Update mapUrl to match. */
+      street: "" as string,
       city: "Lusaka",
       country: "Zambia",
     },
     hours: "Monday to Friday, 08:00 to 17:00 (CAT)",
     responseTime: "We reply to every enquiry within one working day.",
-    mapUrl: "https://www.google.com/maps/search/?api=1&query=Great+East+Road%2C+Lusaka%2C+Zambia",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=Lusaka%2C+Zambia",
   },
 
   /** Leave empty to hide. Use full URLs. */
@@ -82,6 +82,11 @@ export const site = {
     dataProtectionRegistration: "",
   },
 } as const;
+
+/** The address on one line. An empty part, such as the street, is left out. */
+export const fullAddress = [site.contact.address.street, site.contact.address.city, site.contact.address.country]
+  .filter(Boolean)
+  .join(", ");
 
 export type NavItem = { label: string; href: string; description?: string };
 

@@ -7,7 +7,7 @@ import { PageHero } from "@/components/sections/page-hero";
 import { Accordion } from "@/components/ui/accordion";
 import { Container, Section } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { site } from "@/config/site";
+import { fullAddress, site } from "@/config/site";
 import { generalFaqs } from "@/content/faqs";
 import { ACADEMIC_ENQUIRY } from "@/lib/validation";
 
@@ -39,7 +39,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
     {
       icon: MapPin,
       label: "Office",
-      value: `${site.contact.address.street}, ${site.contact.address.city}, ${site.contact.address.country}`,
+      value: fullAddress,
       href: site.contact.mapUrl,
     },
     { icon: Clock, label: "Hours", value: site.contact.hours },

@@ -1,4 +1,4 @@
-import { site } from "@/config/site";
+import { fullAddress as address, site } from "@/config/site";
 
 /*
  * Website privacy notice and terms of use. These are a careful starting point
@@ -8,12 +8,10 @@ import { site } from "@/config/site";
 
 export const legalUpdated = "2026-12-21";
 
-const address = `${site.contact.address.street}, ${site.contact.address.city}, ${site.contact.address.country}`;
-
 export const privacyNotice = `
 ## Who we are
 
-${site.name} ("Primeresearch", "we" or "us") is a research and advisory firm registered in Zambia. We are responsible, as data controller, for the personal data collected through this website. You can contact us at ${site.contact.email} or write to us at ${address}.
+${site.name} ("Primeresearch", "we" or "us") is a research and advisory firm registered in Zambia. We are responsible, as data controller, for the personal data collected through this website. You can contact us at ${site.contact.email} or on ${site.contact.phone}.
 
 ${site.name} is the parent company of ${site.group.pulse.name}, the academic research company of our group. This website routes academic enquiries, such as thesis, dissertation and student research support, to ${site.group.pulse.name}.
 

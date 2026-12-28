@@ -159,7 +159,7 @@ The end-to-end suite covers every page, the forms and wizard, the calculator, th
 
 ## Before launch
 
-- [ ] Replace the placeholder street address in `src/config/site.ts` (`contact.address` and `contact.mapUrl`) and check that the web address is yours. The phone number and email are confirmed
+- [ ] Check that the web address is yours. The phone number and email are confirmed, and the address shows as Lusaka, Zambia. To add a street, set `contact.address.street` and `contact.mapUrl` in `src/config/site.ts`
 - [ ] Add your PACRA registration, TPIN and data protection registration numbers in `src/config/site.ts`
 - [ ] Register with the Office of the Data Protection Commissioner if you have not already, and ask a legal adviser to review `src/content/legal.ts`
 - [ ] Set `ADMIN_EMAIL`, a strong `ADMIN_PASSWORD` and `SESSION_SECRET` on the server

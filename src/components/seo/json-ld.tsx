@@ -30,7 +30,7 @@ export function OrganizationJsonLd() {
         telephone: site.contact.phone,
         address: {
           "@type": "PostalAddress",
-          streetAddress: site.contact.address.street,
+          streetAddress: site.contact.address.street || undefined,
           addressLocality: site.contact.address.city,
           addressCountry: "ZM",
         },

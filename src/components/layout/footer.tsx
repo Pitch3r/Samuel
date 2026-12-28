@@ -4,7 +4,7 @@ import { Logo } from "@/components/brand/logo";
 import { PulseLogo } from "@/components/brand/pulse-logo";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
 import { SocialLinks } from "@/components/layout/social-links";
-import { footerNav, site } from "@/config/site";
+import { footerNav, fullAddress, site } from "@/config/site";
 import { services } from "@/content/services";
 
 export function Footer() {
@@ -66,7 +66,7 @@ export function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-gold" strokeWidth={1.75} aria-hidden="true" />
                 <span>
-                  {site.contact.address.street}, {site.contact.address.city}, {site.contact.address.country}
+                  {fullAddress}
                 </span>
               </li>
               <li className="flex items-start gap-3">

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Check } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { PrintButton } from "@/components/capability/print-button";
-import { site } from "@/config/site";
+import { fullAddress, site } from "@/config/site";
 import { deliverables, ethicsCommitments, processSteps, qualityProtocol } from "@/content/approach";
 import { capabilities, clientTypes, fieldLanguages, reasons } from "@/content/company";
 import { sectors } from "@/content/sectors";
@@ -226,7 +226,7 @@ export default async function CapabilityStatementPage() {
               {site.contact.email} · {site.contact.phone}
             </p>
             <p className="text-white/80">
-              {site.contact.address.street}, {site.contact.address.city}, {site.contact.address.country}
+              {fullAddress}
             </p>
           </div>
           <div className="text-[9.5pt] sm:text-right print:text-right">
