@@ -1,5 +1,13 @@
 import { createHash, randomInt } from "node:crypto";
 
+/** Every address in X-Forwarded-For, in order: whatever the visitor sent, then one from each proxy. */
+export function forwardedChain(headers: Headers) {
+  return (headers.get("x-forwarded-for") ?? "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
 /**
  * The visitor's IP address, for rate limiting. Each proxy in front of the app appends the
  * address it received the request from to X-Forwarded-For, so entries a visitor sends
@@ -8,10 +16,7 @@ import { createHash, randomInt } from "node:crypto";
  * the address that many places from the right is the visitor's.
  */
 export function clientIp(headers: Headers) {
-  const chain = (headers.get("x-forwarded-for") ?? "")
-    .split(",")
-    .map((part) => part.trim())
-    .filter(Boolean);
+  const chain = forwardedChain(headers);
   if (chain.length) return chain[Math.max(0, chain.length - trustedProxyHops())]!;
   return headers.get("x-real-ip")?.trim() || "unknown";
 }

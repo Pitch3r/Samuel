@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { csvCell, toCsv } from "@/lib/csv";
 import { renderMarkdown } from "@/lib/markdown";
 import { rateLimit, resetRateLimits } from "@/lib/rate-limit";
-import { clientIp, createReference, escapeHtml } from "@/lib/request";
+import { clientIp, createReference, escapeHtml, forwardedChain } from "@/lib/request";
 import { looksLikeSpam, minFillTime } from "@/lib/spam";
 
 describe("rateLimit", () => {
@@ -73,6 +73,11 @@ describe("request helpers", () => {
     delete process.env.TRUSTED_PROXY_HOPS;
     expect(clientIp(new Headers({ "x-real-ip": "41.72.9.9" }))).toBe("41.72.9.9");
     expect(clientIp(new Headers())).toBe("unknown");
+  });
+
+  it("counts the proxies in front of the app, for setting TRUSTED_PROXY_HOPS", () => {
+    expect(forwardedChain(new Headers({ "x-forwarded-for": "41.72.1.2, 10.0.0.1" }))).toEqual(["41.72.1.2", "10.0.0.1"]);
+    expect(forwardedChain(new Headers())).toEqual([]);
   });
 
   it("escapes HTML for emails", () => {

@@ -7,11 +7,11 @@ let transporter: Transporter | null | undefined;
 
 function getTransporter() {
   if (transporter !== undefined) return transporter;
-  const host = process.env.SMTP_HOST?.trim();
-  if (!host) {
+  if (!emailConfigured()) {
     transporter = null;
     return transporter;
   }
+  const host = process.env.SMTP_HOST?.trim();
   const port = Number(process.env.SMTP_PORT ?? 465);
   const secure = (process.env.SMTP_SECURE ?? (port === 465 ? "true" : "false")) === "true";
   transporter = nodemailer.createTransport({
@@ -23,8 +23,10 @@ function getTransporter() {
   return transporter;
 }
 
+/** True once email can be sent: a server is set and, when it needs a sign-in, so is the password. */
 export function emailConfigured() {
-  return Boolean(process.env.SMTP_HOST?.trim());
+  const missingPassword = Boolean(process.env.SMTP_USER?.trim()) && !process.env.SMTP_PASS;
+  return Boolean(process.env.SMTP_HOST?.trim()) && !missingPassword;
 }
 
 export function teamInbox() {
