@@ -1,16 +1,13 @@
 import { jwtVerify, SignJWT } from "jose";
+import { siteSecret } from "@/lib/site-secret";
 
 export const SESSION_COOKIE = "prc_session";
 export const SESSION_HOURS = 8;
 
-const DEV_SECRET = "development-only-session-secret-do-not-use-in-production";
-
-/** Returns the signing key, or null when production is missing a strong secret. */
+/** Returns the signing key, or null when production has no strong secret. */
 export function sessionKey(): Uint8Array | null {
-  const secret = process.env.SESSION_SECRET?.trim();
-  if (secret && secret.length >= 32) return new TextEncoder().encode(secret);
-  if (process.env.NODE_ENV !== "production") return new TextEncoder().encode(DEV_SECRET);
-  return null;
+  const secret = siteSecret();
+  return secret ? new TextEncoder().encode(secret) : null;
 }
 
 export async function signSession() {

@@ -45,7 +45,7 @@ export default async function LoginPage({ searchParams }: Props) {
           {devMode && (
             <p className="mt-6 rounded-xl bg-gold-tint px-4 py-3 text-sm leading-relaxed text-navy ring-1 ring-gold/40">
               Development mode: sign in with <strong>admin@primeresearch.local</strong> and <strong>change-me-now</strong>. Set
-              ADMIN_EMAIL, ADMIN_PASSWORD and SESSION_SECRET before going live.
+              ADMIN_EMAIL and ADMIN_PASSWORD before going live.
             </p>
           )}
           {problem && !devMode && (

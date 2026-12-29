@@ -1,4 +1,5 @@
-import { createHash, randomInt } from "node:crypto";
+import { createHash, randomBytes, randomInt } from "node:crypto";
+import { siteSecret } from "@/lib/site-secret";
 
 /** Every address in X-Forwarded-For, in order: whatever the visitor sent, then one from each proxy. */
 export function forwardedChain(headers: Headers) {
@@ -26,9 +27,12 @@ function trustedProxyHops() {
   return Number.isInteger(hops) && hops >= 1 ? hops : 1;
 }
 
+/** Used only when the site has no secret of its own, so hashes can never be reversed with a known salt. */
+const temporarySalt = randomBytes(32).toString("hex");
+
 /** One-way hash so we can spot abuse without storing raw IP addresses. */
 export function hashIp(ip: string) {
-  const salt = process.env.SESSION_SECRET ?? "primeresearch";
+  const salt = siteSecret() ?? temporarySalt;
   return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 32);
 }
 

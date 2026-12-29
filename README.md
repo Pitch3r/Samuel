@@ -100,7 +100,7 @@ See `.env.example` for a ready-to-copy template.
 | `DATABASE_URL` | `file:./data/primeresearch.db` (default) or a `libsql://` Turso address. On Hostinger, use a full path outside the app's folder (see Deployment) |
 | `DATABASE_AUTH_TOKEN` | Turso token, if you use Turso |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Dashboard sign-in. The password must be 12 or more characters in production |
-| `SESSION_SECRET` | Random string of 32 or more characters used to sign admin sessions |
+| `SESSION_SECRET` | Optional. Signs admin sessions and salts stored IP hashes. Leave it empty and the site makes its own, kept in a `session-secret` file beside the database. With a remote database, set a random string of 32 or more characters |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Outgoing email. For Hostinger mail: `smtp.hostinger.com`, `465`, `true` |
 | `MAIL_FROM` | Sender, for example `Primeresearch Consultants <info@primeresearchconsultants.co.zm>` |
 | `MAIL_TO` | Inbox that receives new submission notifications |
@@ -165,7 +165,7 @@ The end-to-end suite covers every page, the forms and wizard, the calculator, th
 - [ ] Create the info@primeresearchconsultants.co.zm mailbox, because the site shows that address and sends enquiries to it. It needs its own Hostinger email plan. The phone number is confirmed, and the address shows as Lusaka, Zambia. To add a street, set `contact.address.street` and `contact.mapUrl` in `src/config/site.ts`
 - [ ] Add your PACRA registration, TPIN and data protection registration numbers in `src/config/site.ts`
 - [ ] Register with the Office of the Data Protection Commissioner if you have not already, and ask a legal adviser to review `src/content/legal.ts`
-- [ ] Set `ADMIN_EMAIL`, a strong `ADMIN_PASSWORD` and `SESSION_SECRET` on the server
+- [ ] Set `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` on the server
 - [ ] Configure SMTP so the team receives notifications, then send a test enquiry
 - [ ] Deploy a second time and check that the test enquiry is still in the dashboard, which proves the database sits outside the app's folder
 - [ ] Add your LinkedIn and Facebook page addresses
