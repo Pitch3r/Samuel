@@ -160,7 +160,7 @@ Rate limits need each visitor's real address, which reaches the app in the `X-Fo
 curl -s -H 'X-Forwarded-For: 203.0.113.7' https://www.primeresearchconsultants.co.zm/api/health
 ```
 
-`A` is then the made-up address and `B` is yours, so `visitor` must be `B`. If it is not, set `TRUSTED_PROXY_HOPS` to the position of the last `B`, counted from the right.
+`A` is then the made-up address and `B` is yours, so `visitor` must be `B`. If it is not, set `TRUSTED_PROXY_HOPS` to the position of the last `B`, counted from the right. On Hostinger the default is right: the answer is `ABABB`, which ends with the visitor (checked on 29 December 2026).
 
 ## Quality checks
 
@@ -172,14 +172,16 @@ npm run test:e2e     # end-to-end tests in a real browser (builds and starts the
 
 The end-to-end suite covers every page, the forms and wizard, the calculator, the admin sign-in and workflow, and checks that no rendered page contains an em or en dash. Pages are checked on desktop, on a standard phone and on a 320px small phone, where nothing may scroll sideways. It uses Playwright: run `npx playwright install chromium` once, or set `PW_CHROMIUM_PATH` to an existing Chromium binary.
 
-## Before launch
+## Launch checklist
+
+The site went live at https://www.primeresearchconsultants.co.zm on 29 December 2026. Still to do:
 
 - [ ] Create the info@primeresearchconsultants.co.zm mailbox, because the site shows that address and sends enquiries to it. It needs its own Hostinger email plan. The phone number is confirmed, and the address shows as Lusaka, Zambia. To add a street, set `contact.address.street` and `contact.mapUrl` in `src/config/site.ts`
 - [ ] Add your PACRA registration, TPIN and data protection registration numbers in `src/config/site.ts`
 - [ ] Register with the Office of the Data Protection Commissioner if you have not already, and ask a legal adviser to review `src/content/legal.ts`
-- [ ] Set `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` on the server
-- [ ] Configure SMTP so the team receives notifications, then send a test enquiry
-- [ ] Deploy a second time and check that the test enquiry is still in the dashboard, which proves the database sits outside the app's folder
+- [ ] Set a strong `ADMIN_PASSWORD` in Hostinger. Until then nobody can sign in to the dashboard, but enquiries are saved. `ADMIN_EMAIL` is already set to info@primeresearchconsultants.co.zm
+- [ ] Set `SMTP_PASS` in Hostinger to the mailbox's password so the team receives notifications, then send a test enquiry. The other email settings are in place
+- [x] Deploy a second time and check that the database is kept, which proves it sits outside the app's folder. The test enquiry sent before that update is PRC-2612-69KLA: look for it in the dashboard, then close or delete it
 - [ ] Add your LinkedIn and Facebook page addresses
 - [ ] Add PulseResearch's website address to `site.group.pulse.url` (`src/config/site.ts`) once it is live. Its email, phone and WhatsApp are confirmed, and academic enquiries already go to its inbox
 - [ ] Review the course durations, typical timelines and commitments so they match how you work

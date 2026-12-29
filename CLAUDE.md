@@ -10,12 +10,13 @@
 
 ## Hosting
 
-- The website runs on the owner's Hostinger Business plan, added as primeresearchconsultants.co.zm on 29 December 2026. The domain uses Hostinger's nameservers, so DNS is managed in Hostinger and nothing needs changing at Zamnet. HTTPS and Hostinger's CDN are on.
-- Updates are uploaded, because GitHub is not connected in Hostinger. Package the pushed commit with `git archive`, send the zip to the site's `public_html` with the Hostinger connector's `hosting_files_start-upload`, then run `hosting_nodejs_start-build` with `source_type` archive, `app_type` next, `output_directory` .next, `build_script` build and Node 22. If GitHub is ever connected, every push to the branch goes live by itself.
+- Live since 29 December 2026 at https://www.primeresearchconsultants.co.zm, on the owner's Hostinger Business plan. The address without www redirects there. The domain uses Hostinger's nameservers, so DNS is managed in Hostinger and nothing needs changing at Zamnet. HTTPS and Hostinger's CDN are on.
+- Updates are uploaded, because GitHub is not connected in Hostinger. Package the pushed commit with `git archive`, send the zip to the site's `public_html` with the Hostinger connector's `hosting_files_start-upload`, then run `hosting_nodejs_start-build` with `source_type` archive, `app_type` next, `output_directory` .next, `build_script` build and Node 22. Put the commit in the build's message, so the live version can be told from Hostinger. If GitHub is ever connected, every push to the branch goes live by itself.
 - During its build, Hostinger swaps `next.config.ts` for a wrapper of its own that has no default export, so no other file (tests included) may import it.
 - The build uses webpack: Turbopack fails on Hostinger's build servers. Run `npm audit` before every deployment.
 - Keep SSH off on the Hostinger account unless the owner asks for it. The same account holds five other live websites.
 - Hostinger replaces the app's folder on every deployment. `DATABASE_URL` must be a full path outside it, or enquiries are lost (see Deployment in README.md).
+- `TRUSTED_PROXY_HOPS` stays at its default on Hostinger, whose forwarded address list ends with the visitor.
 - Hostinger's settings API replaces the whole set of environment variables and hides current values. Once the owner has typed passwords in Hostinger, change single settings there, never through that API.
 
 ## House rules
