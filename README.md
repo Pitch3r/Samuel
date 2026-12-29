@@ -24,7 +24,7 @@ It is a full-stack Next.js application: a fast, accessible marketing site built 
 - Form APIs for enquiries, proposals, training, field network applications and the newsletter, all validated with the same rules in the browser and on the server
 - Spam protection: hidden honeypot field, minimum fill time and per-IP rate limiting
 - Branded email notifications to your team and acknowledgements to visitors (when SMTP is configured); academic enquiries are tagged `[PulseResearch]` and go to PulseResearch's own inbox
-- Health check at `/api/health`
+- Health check at `/api/health`: whether the database and email are ready, and how many proxies sit in front of the app
 
 **Admin dashboard** (`/admin`)
 
@@ -105,13 +105,15 @@ See `.env.example` for a ready-to-copy template.
 | `MAIL_FROM` | Sender, for example `Primeresearch Consultants <info@primeresearchconsultants.co.zm>` |
 | `MAIL_TO` | Inbox that receives new submission notifications |
 | `MAIL_TO_ACADEMIC` | Inbox for academic enquiries, which belong to PulseResearch. Empty sends them to PulseResearch's email in `src/config/site.ts` (research@pulseprodigy.com), tagged `[PulseResearch]` |
-| `TRUSTED_PROXY_HOPS` | Proxies in front of the app (default `1`). Rate limits use the visitor address that many places from the right of `X-Forwarded-For`, so it cannot be faked. Use `2` if Cloudflare sits in front of your own proxy. Run the app behind a proxy rather than exposed directly |
+| `TRUSTED_PROXY_HOPS` | Proxies in front of the app (default `1`). Rate limits use the visitor address that many places from the right of `X-Forwarded-For`, so it cannot be faked. To find the right number, open `/api/health` on the live site in a normal browser and use its `proxies` value. Run the app behind a proxy rather than exposed directly |
 
 ## Deployment
 
 The site needs a Node.js server. Choose one of these options.
 
 ### Option 1: Hostinger Node.js hosting or any VPS
+
+On Hostinger, primeresearchconsultants.co.zm is already set up as a website on the owner's Business plan. The domain uses Hostinger's nameservers, so its DNS records are managed in Hostinger (Zamnet only holds the registration), and HTTPS is on. Connect GitHub under Advanced, Git, then deploy the branch as a Node.js app (Next.js, Node.js 22). Every later push to that branch updates the live site, so push only tested work.
 
 1. Upload the project (or connect the Git repository) and set the environment variables above.
 2. Build and start:
@@ -123,7 +125,8 @@ The site needs a Node.js server. Choose one of these options.
    ```
 
 3. Keep the database outside the app's folder. Hostinger replaces that folder on every deployment, and the default location inside it would lose every enquiry. Set `DATABASE_URL` to a full path elsewhere in the account, for example `file:/home/<account>/domains/primeresearchconsultants.co.zm/data/primeresearch.db`. The folder is created on first use. Include it in your backups.
-4. Point your domain at the app and enable HTTPS.
+4. Point your domain at the app and enable HTTPS, unless your host has already done both.
+5. Open `/api/health` and set `TRUSTED_PROXY_HOPS` to its `proxies` value.
 
 ### Option 2: Docker
 
@@ -159,7 +162,7 @@ The end-to-end suite covers every page, the forms and wizard, the calculator, th
 
 ## Before launch
 
-- [ ] Point primeresearchconsultants.co.zm (registered through Zamnet) at the host. Create the info@primeresearchconsultants.co.zm mailbox if it does not exist yet, because the site shows that address and sends enquiries to it. The phone number is confirmed, and the address shows as Lusaka, Zambia. To add a street, set `contact.address.street` and `contact.mapUrl` in `src/config/site.ts`
+- [ ] Create the info@primeresearchconsultants.co.zm mailbox, because the site shows that address and sends enquiries to it. It needs its own Hostinger email plan. The phone number is confirmed, and the address shows as Lusaka, Zambia. To add a street, set `contact.address.street` and `contact.mapUrl` in `src/config/site.ts`
 - [ ] Add your PACRA registration, TPIN and data protection registration numbers in `src/config/site.ts`
 - [ ] Register with the Office of the Data Protection Commissioner if you have not already, and ask a legal adviser to review `src/content/legal.ts`
 - [ ] Set `ADMIN_EMAIL`, a strong `ADMIN_PASSWORD` and `SESSION_SECRET` on the server
