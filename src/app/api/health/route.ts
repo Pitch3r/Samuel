@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { emailConfigured } from "@/lib/email";
-import { forwardedChain } from "@/lib/request";
+import { describeProxies } from "@/lib/request";
 
 export const dynamic = "force-dynamic";
 
@@ -19,8 +19,8 @@ export async function GET(request: Request) {
       ok: database === "ok",
       database,
       email: emailConfigured() ? "configured" : "not configured",
-      // Opened in a normal browser, this is the number TRUSTED_PROXY_HOPS should be set to.
-      proxies: forwardedChain(request.headers).length,
+      // For checking TRUSTED_PROXY_HOPS: see "Trusted proxies" in README.md.
+      proxies: describeProxies(request.headers),
       time: new Date().toISOString(),
     },
     { status: database === "ok" ? 200 : 503, headers: { "Cache-Control": "no-store" } },

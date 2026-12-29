@@ -20,6 +20,26 @@ const securityHeaders = [
     : []),
 ];
 
+/**
+ * One address for the whole site: when NEXT_PUBLIC_SITE_URL starts with www, the same address
+ * without www goes there. Hosts that rewrite the Host header put the original in
+ * X-Forwarded-Host, so a request that already used www is never redirected.
+ */
+function bareDomainRedirect() {
+  const url = process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL) : null;
+  if (!url?.hostname.startsWith("www.")) return [];
+  const pattern = (host: string) => host.replaceAll(".", "\\.");
+  return [
+    {
+      source: "/:path*",
+      has: [{ type: "host" as const, value: pattern(url.hostname.slice(4)) }],
+      missing: [{ type: "header" as const, key: "x-forwarded-host", value: pattern(url.hostname) }],
+      destination: `${url.origin}/:path*`,
+      permanent: true,
+    },
+  ];
+}
+
 const nextConfig: NextConfig = {
   // Set NEXT_OUTPUT=standalone for Docker or VPS images (see README).
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
@@ -34,6 +54,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      ...bareDomainRedirect(),
       { source: "/tools", destination: "/tools/sample-size-calculator", permanent: false },
       { source: "/request-a-proposal", destination: "/start-a-project", permanent: true },
       // Short addresses for print and conversation, pointing at the group's academic company.

@@ -88,6 +88,18 @@ test.describe("on the narrowest phones", () => {
   });
 });
 
+test("the home page starts cleanly for visitors who prefer reduced motion", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/", { waitUntil: "load" });
+  // Clicking a stage only works once the page's scripts have started.
+  await page.getByRole("tab", { name: "Design" }).click();
+  await expect(page.getByRole("tab", { name: "Design" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("button", { name: "Pause the example" })).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test("unknown pages show the branded 404", async ({ page }) => {
   const response = await page.goto("/this-page-does-not-exist");
   expect(response?.status()).toBe(404);

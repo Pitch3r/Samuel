@@ -22,6 +22,20 @@ export function clientIp(headers: Headers) {
   return headers.get("x-real-ip")?.trim() || "unknown";
 }
 
+/**
+ * How the visitor's address was worked out, without revealing any address: one letter for each
+ * address in X-Forwarded-For, the same letter for the same address, and the letter taken as the
+ * visitor's. Some hosts list the visitor more than once, so the length alone does not say which
+ * TRUSTED_PROXY_HOPS is right.
+ */
+export function describeProxies(headers: Headers) {
+  const chain = forwardedChain(headers).slice(-26);
+  const distinct = [...new Set(chain)];
+  const letter = (ip: string) => String.fromCharCode(65 + distinct.indexOf(ip));
+  const visitor = clientIp(headers);
+  return { addresses: chain.map(letter).join(""), visitor: distinct.includes(visitor) ? letter(visitor) : null };
+}
+
 function trustedProxyHops() {
   const hops = Number(process.env.TRUSTED_PROXY_HOPS ?? 1);
   return Number.isInteger(hops) && hops >= 1 ? hops : 1;

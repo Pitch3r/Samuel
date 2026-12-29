@@ -24,7 +24,7 @@ It is a full-stack Next.js application: a fast, accessible marketing site built 
 - Form APIs for enquiries, proposals, training, field network applications and the newsletter, all validated with the same rules in the browser and on the server
 - Spam protection: hidden honeypot field, minimum fill time and per-IP rate limiting
 - Branded email notifications to your team and acknowledgements to visitors (when SMTP is configured); academic enquiries are tagged `[PulseResearch]` and go to PulseResearch's own inbox
-- Health check at `/api/health`: whether the database and email are ready, and how many proxies sit in front of the app
+- Health check at `/api/health`: whether the database and email are ready, and how visitors' addresses are worked out behind your host's proxies
 
 **Admin dashboard** (`/admin`)
 
@@ -105,7 +105,7 @@ See `.env.example` for a ready-to-copy template.
 | `MAIL_FROM` | Sender, for example `Primeresearch Consultants <info@primeresearchconsultants.co.zm>` |
 | `MAIL_TO` | Inbox that receives new submission notifications |
 | `MAIL_TO_ACADEMIC` | Inbox for academic enquiries, which belong to PulseResearch. Empty sends them to PulseResearch's email in `src/config/site.ts` (research@pulseprodigy.com), tagged `[PulseResearch]` |
-| `TRUSTED_PROXY_HOPS` | Proxies in front of the app (default `1`). Rate limits use the visitor address that many places from the right of `X-Forwarded-For`, so it cannot be faked. To find the right number, open `/api/health` on the live site in a normal browser and use its `proxies` value. Run the app behind a proxy rather than exposed directly |
+| `TRUSTED_PROXY_HOPS` | Which address in `X-Forwarded-For` is the visitor's, counted from the right (default `1`). Rate limits use it, so it must be one a visitor cannot fake: see Trusted proxies below. Run the app behind a proxy rather than exposed directly |
 
 ## Deployment
 
@@ -113,7 +113,7 @@ The site needs a Node.js server. Choose one of these options.
 
 ### Option 1: Hostinger Node.js hosting or any VPS
 
-On Hostinger, primeresearchconsultants.co.zm is already set up as a website on the owner's Business plan. The domain uses Hostinger's nameservers, so its DNS records are managed in Hostinger (Zamnet only holds the registration), and HTTPS is on. Connect GitHub under Advanced, Git, then deploy the branch as a Node.js app (Next.js, Node.js 22). Every later push to that branch updates the live site, so push only tested work.
+On Hostinger, primeresearchconsultants.co.zm is already set up as a website on the owner's Business plan. The domain uses Hostinger's nameservers, so its DNS records are managed in Hostinger (Zamnet only holds the registration), and HTTPS is on. Updates are uploaded as a zip of the pushed commit (`git archive`) and built there as a Node.js app (Next.js, Node.js 22). To have every push go live by itself instead, connect GitHub under Advanced, Git, and then push only tested work.
 
 1. Upload the project (or connect the Git repository) and set the environment variables above.
 2. Build and start:
@@ -128,7 +128,7 @@ On Hostinger, primeresearchconsultants.co.zm is already set up as a website on t
 
 3. Keep the database outside the app's folder. Hostinger replaces that folder on every deployment, and the default location inside it would lose every enquiry. Set `DATABASE_URL` to a full path elsewhere in the account, for example `file:/home/<account>/domains/primeresearchconsultants.co.zm/data/primeresearch.db`. The folder is created on first use. Include it in your backups.
 4. Point your domain at the app and enable HTTPS, unless your host has already done both.
-5. Open `/api/health` and set `TRUSTED_PROXY_HOPS` to its `proxies` value.
+5. Check that the app works out visitors' addresses correctly: see Trusted proxies below.
 
 ### Option 2: Docker
 
@@ -151,6 +151,16 @@ Serverless platforms have no persistent disk, so use a hosted libSQL database:
 3. Deploy. Migrations and seed articles run automatically on first use.
 
 Note that rate limiting is held in memory per server instance, which is strongest on a single server.
+
+### Trusted proxies
+
+Rate limits need each visitor's real address, which reaches the app in the `X-Forwarded-For` header. `/api/health` shows that list as letters, one for each address and the same letter for the same address, and `visitor` is the one the app uses. To check the setting, ask for it with a made-up address:
+
+```bash
+curl -s -H 'X-Forwarded-For: 203.0.113.7' https://www.primeresearchconsultants.co.zm/api/health
+```
+
+`A` is then the made-up address and `B` is yours, so `visitor` must be `B`. If it is not, set `TRUSTED_PROXY_HOPS` to the position of the last `B`, counted from the right.
 
 ## Quality checks
 

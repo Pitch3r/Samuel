@@ -58,16 +58,15 @@ export function InsightEngine() {
           </p>
           <div className="flex items-center gap-3">
             <p className="text-[0.7rem] text-white/55">Illustrative</p>
-            {!reduce && (
-              <button
-                type="button"
-                onClick={() => setStopped((value) => !value)}
-                aria-label={stopped ? "Play the example" : "Pause the example"}
-                className="grid size-7 place-items-center rounded-full border border-white/15 text-white/70 transition-colors hover:border-white/35 hover:text-white"
-              >
-                {stopped ? <Play className="size-3" aria-hidden="true" /> : <Pause className="size-3" aria-hidden="true" />}
-              </button>
-            )}
+            {/* Hidden with CSS, not left out: the server cannot know a visitor prefers reduced motion. */}
+            <button
+              type="button"
+              onClick={() => setStopped((value) => !value)}
+              aria-label={stopped ? "Play the example" : "Pause the example"}
+              className="grid size-7 place-items-center rounded-full border border-white/15 text-white/70 transition-colors hover:border-white/35 hover:text-white motion-reduce:hidden"
+            >
+              {stopped ? <Play className="size-3" aria-hidden="true" /> : <Pause className="size-3" aria-hidden="true" />}
+            </button>
           </div>
         </div>
 

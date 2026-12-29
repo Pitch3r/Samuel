@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { csvCell, toCsv } from "@/lib/csv";
 import { renderMarkdown } from "@/lib/markdown";
 import { rateLimit, resetRateLimits } from "@/lib/rate-limit";
-import { clientIp, createReference, escapeHtml, forwardedChain } from "@/lib/request";
+import { clientIp, createReference, describeProxies, escapeHtml, forwardedChain } from "@/lib/request";
 import { looksLikeSpam, minFillTime } from "@/lib/spam";
 
 describe("rateLimit", () => {
@@ -75,9 +75,16 @@ describe("request helpers", () => {
     expect(clientIp(new Headers())).toBe("unknown");
   });
 
-  it("counts the proxies in front of the app, for setting TRUSTED_PROXY_HOPS", () => {
-    expect(forwardedChain(new Headers({ "x-forwarded-for": "41.72.1.2, 10.0.0.1" }))).toEqual(["41.72.1.2", "10.0.0.1"]);
-    expect(forwardedChain(new Headers())).toEqual([]);
+  it("shows how the visitor's address was worked out without revealing any address", () => {
+    const chain = "203.0.113.7, 41.72.1.2, 203.0.113.7, 41.72.1.2, 10.0.0.1";
+    expect(forwardedChain(new Headers({ "x-forwarded-for": chain }))).toHaveLength(5);
+    // With the default, the app would use its own proxy's address (C) for every visitor.
+    expect(describeProxies(new Headers({ "x-forwarded-for": chain }))).toEqual({ addresses: "ABABC", visitor: "C" });
+    process.env.TRUSTED_PROXY_HOPS = "2";
+    expect(describeProxies(new Headers({ "x-forwarded-for": chain }))).toEqual({ addresses: "ABABC", visitor: "B" });
+    delete process.env.TRUSTED_PROXY_HOPS;
+    expect(describeProxies(new Headers())).toEqual({ addresses: "", visitor: null });
+    expect(describeProxies(new Headers({ "x-forwarded-for": Array(200).fill("41.72.1.2").join(",") })).addresses).toBe("A".repeat(26));
   });
 
   it("escapes HTML for emails", () => {
