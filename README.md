@@ -124,6 +124,8 @@ On Hostinger, primeresearchconsultants.co.zm is already set up as a website on t
    npm start          # listens on port 3000, or $PORT
    ```
 
+   The build uses webpack (`next build --webpack`) because Hostinger's build servers cannot run Turbopack, the newer default.
+
 3. Keep the database outside the app's folder. Hostinger replaces that folder on every deployment, and the default location inside it would lose every enquiry. Set `DATABASE_URL` to a full path elsewhere in the account, for example `file:/home/<account>/domains/primeresearchconsultants.co.zm/data/primeresearch.db`. The folder is created on first use. Include it in your backups.
 4. Point your domain at the app and enable HTTPS, unless your host has already done both.
 5. Open `/api/health` and set `TRUSTED_PROXY_HOPS` to its `proxies` value.
