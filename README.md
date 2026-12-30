@@ -109,7 +109,7 @@ See `.env.example` for a ready-to-copy template.
 
 ### Mailbox password
 
-Whenever the mailbox's password is missing or refused, the dashboard's Overview page asks for it. The site tries what you paste with the mail server at once, keeps it only if it works, and sends a test message to the team's inbox. It is stored in a `mail-password` file beside the database and wins over `SMTP_PASS`; delete the file to go back to that setting. Use an app password made for the website rather than the mailbox's own password, so that changing one never breaks the other. With a remote database there is no folder for the file, so set `SMTP_PASS`.
+Whenever the mailbox's password is missing or refused, the dashboard's Overview page asks for it. The site tries what you paste with the mail server at once, keeps it only if it works, and sends a test message to the team's inbox. It is stored in a `mail-password` file beside the database and wins over `SMTP_PASS`; delete the file to go back to that setting. An app password made for the website is best, because the mailbox's own password can then change without stopping the website's emails. The mailbox's own password works too. With a remote database there is no folder for the file, so set `SMTP_PASS`.
 
 ## Deployment
 
@@ -130,7 +130,7 @@ On Hostinger, primeresearchconsultants.co.zm is already set up as a website on t
 
    The build uses webpack (`next build --webpack`) because Hostinger's build servers cannot run Turbopack, the newer default.
 
-3. Keep the database outside the app's folder. Hostinger replaces that folder on every deployment, and the default location inside it would lose every enquiry. Set `DATABASE_URL` to a full path elsewhere in the account, for example `file:/home/<account>/domains/primeresearchconsultants.co.zm/data/primeresearch.db`. The folder is created on first use. Back up the whole folder, because the newest entries sit in the `-wal` file beside the database, and keep the copy private: the site's session secret and mailbox password are in there too.
+3. Keep the database outside the app's folder. Hostinger replaces that folder on every deployment, and the default location inside it would lose every enquiry. Set `DATABASE_URL` to a full path elsewhere in the account, for example `file:/home/<account>/domains/primeresearchconsultants.co.zm/data/primeresearch.db`. The folder is created on first use. Back up the whole folder, because the newest entries sit in the `-wal` file beside the database, and keep the copy private: the site's session secret and mailbox password are in there too. On the server, the site makes these files readable only by its own account.
 4. Point your domain at the app and enable HTTPS, unless your host has already done both.
 5. Check that the app works out visitors' addresses correctly: see Trusted proxies below.
 
@@ -186,7 +186,7 @@ The site went live at https://www.primeresearchconsultants.co.zm on 29 December 
 - [ ] Add your PACRA registration, TPIN and data protection registration numbers in `src/config/site.ts`
 - [ ] Register with the Office of the Data Protection Commissioner if you have not already, and ask a legal adviser to review `src/content/legal.ts`
 - [x] Set a strong `ADMIN_PASSWORD` in Hostinger (done on 30 December 2026). `ADMIN_EMAIL` is info@primeresearchconsultants.co.zm
-- [ ] Connect email: create an app password for info@primeresearchconsultants.co.zm in Hostinger, paste it into the box on the dashboard's Overview page, and look for the test message in the inbox. The mail server refused every sign-in with `SMTP_PASS` on 30 December 2026. Enquiries are saved either way, and the other email settings are in place
+- [x] Connect email: done and tested on 30 December 2026. The website signs in to info@primeresearchconsultants.co.zm with the mailbox's own password, so after changing that password in Hostinger, enter the new one on the dashboard's Overview page, which asks for it by itself
 - [x] Deploy a second time and check that the database is kept, which proves it sits outside the app's folder. The test enquiry sent before that update is PRC-2612-69KLA: look for it in the dashboard, then close or delete it
 - [ ] Add your LinkedIn and Facebook page addresses
 - [ ] Add PulseResearch's website address to `site.group.pulse.url` (`src/config/site.ts`) once it is live. Its email, phone and WhatsApp are confirmed, and academic enquiries already go to its inbox

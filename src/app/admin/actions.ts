@@ -104,7 +104,7 @@ export async function connectMailbox(_previous: ActionState, formData: FormData)
 
   const answer = await tryMailPassword(password);
   if (answer === "refused") {
-    return { error: "The mail server refused that password, so it was not saved. Copy the whole app password again, or create a new one, and try once more." };
+    return { error: "The mail server refused that password, so it was not saved. Check it and try again, or set a new password for the mailbox first and use that one." };
   }
   if (answer === "unreachable") return { error: "The mail server did not answer, so nothing was saved. Please try again in a few minutes." };
   if (!storeMailPassword(password)) {

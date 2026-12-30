@@ -1,9 +1,9 @@
-import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { emailConfigured } from "@/lib/email";
-import { canStoreMailPassword, storeMailPassword } from "@/lib/mail-password";
+import { canStoreMailPassword, storedMailPassword, storeMailPassword } from "@/lib/mail-password";
 import { pretendMailServer } from "../support/mail-server";
 
 let folder: string;
@@ -89,6 +89,15 @@ describe("storeMailPassword", () => {
     storeMailPassword("second");
     const file = path.join(folder, "data", "mail-password");
     expect(readFileSync(file, "utf8")).toBe("second");
+    expect(statSync(file).mode & 0o777).toBe(0o600);
+  });
+
+  it("closes a file that was put there by hand to the server's other accounts", () => {
+    const file = path.join(folder, "data", "mail-password");
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, "placed-by-hand\n");
+    chmodSync(file, 0o644);
+    expect(storedMailPassword()).toBe("placed-by-hand");
     expect(statSync(file).mode & 0o777).toBe(0o600);
   });
 

@@ -19,7 +19,7 @@ test("a mailbox password given in the dashboard is checked, kept only if it work
 
   try {
     await signIn(page, base);
-    const box = page.getByLabel("App password for info@example.com");
+    const box = page.getByLabel("Password for info@example.com");
     await expect(page.getByText("the mail server refused the website's password")).toBeVisible();
 
     await box.fill("wrong-password");

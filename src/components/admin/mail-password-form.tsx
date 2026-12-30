@@ -23,9 +23,9 @@ export function MailPasswordForm({ problem, mailbox }: { problem: string; mailbo
     <form action={action} className="space-y-4 rounded-xl bg-gold-tint px-4 py-4 text-sm text-navy ring-1 ring-gold/40">
       <p>{problem}</p>
       <Field
-        label={`App password for ${mailbox}`}
+        label={`Password for ${mailbox}`}
         htmlFor="mail-password"
-        hint="Create one in Hostinger, in the mailbox's own menu under Emails, and paste it here. The website tries it with the mail server straight away and saves it only if it works."
+        hint="Use the mailbox's own password, or an app password made for the website in Hostinger. The website tries it with the mail server straight away and saves it only if it works."
         error={state?.error}
       >
         <div className="flex flex-col gap-2 sm:flex-row">

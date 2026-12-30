@@ -2,6 +2,7 @@ import "server-only";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { databaseFile } from "@/lib/db/location";
+import { keepPrivate } from "@/lib/keep-private";
 
 /**
  * The mailbox password given in the dashboard is kept beside the database, readable only by the site's own
@@ -20,6 +21,8 @@ export function canStoreMailPassword() {
 export function storedMailPassword() {
   const file = passwordFile();
   if (!file) return null;
+  // A file put there through a hosting panel can be open to other accounts on the server.
+  keepPrivate(file);
   try {
     return readFileSync(file, "utf8").trim() || null;
   } catch (error) {
