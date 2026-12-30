@@ -24,7 +24,7 @@ It is a full-stack Next.js application: a fast, accessible marketing site built 
 - Form APIs for enquiries, proposals, training, field network applications and the newsletter, all validated with the same rules in the browser and on the server
 - Spam protection: hidden honeypot field, minimum fill time and per-IP rate limiting
 - Branded email notifications to your team and acknowledgements to visitors (when SMTP is configured); academic enquiries are tagged `[PulseResearch]` and go to PulseResearch's own inbox
-- Health check at `/api/health`: whether the database and email are ready, and how visitors' addresses are worked out behind your host's proxies
+- Health check at `/api/health`: whether the database answers and the email settings are filled in, and how visitors' addresses are worked out behind your host's proxies
 
 **Admin dashboard** (`/admin`)
 
@@ -130,6 +130,8 @@ On Hostinger, primeresearchconsultants.co.zm is already set up as a website on t
 4. Point your domain at the app and enable HTTPS, unless your host has already done both.
 5. Check that the app works out visitors' addresses correctly: see Trusted proxies below.
 
+Hostinger runs the app on a private socket and ignores the port it asks for. Next.js does not know that: after a sign-in it would call its own port to fetch the next page, admin cookie included, and on a shared server that port can belong to another customer. `src/instrumentation.ts` stops the call, and `tests/e2e/private-socket.spec.ts` checks that it stays stopped.
+
 ### Option 2: Docker
 
 ```bash
@@ -176,11 +178,11 @@ The end-to-end suite covers every page, the forms and wizard, the calculator, th
 
 The site went live at https://www.primeresearchconsultants.co.zm on 29 December 2026. Still to do:
 
-- [ ] Create the info@primeresearchconsultants.co.zm mailbox, because the site shows that address and sends enquiries to it. It needs its own Hostinger email plan. The phone number is confirmed, and the address shows as Lusaka, Zambia. To add a street, set `contact.address.street` and `contact.mapUrl` in `src/config/site.ts`
+- [x] Create the info@primeresearchconsultants.co.zm mailbox, because the site shows that address and sends enquiries to it (created on 29 December 2026). The phone number is confirmed, and the address shows as Lusaka, Zambia. To add a street, set `contact.address.street` and `contact.mapUrl` in `src/config/site.ts`
 - [ ] Add your PACRA registration, TPIN and data protection registration numbers in `src/config/site.ts`
 - [ ] Register with the Office of the Data Protection Commissioner if you have not already, and ask a legal adviser to review `src/content/legal.ts`
-- [ ] Set a strong `ADMIN_PASSWORD` in Hostinger. Until then nobody can sign in to the dashboard, but enquiries are saved. `ADMIN_EMAIL` is already set to info@primeresearchconsultants.co.zm
-- [ ] Set `SMTP_PASS` in Hostinger to the mailbox's password so the team receives notifications, then send a test enquiry. The other email settings are in place
+- [x] Set a strong `ADMIN_PASSWORD` in Hostinger (done on 30 December 2026). `ADMIN_EMAIL` is info@primeresearchconsultants.co.zm
+- [ ] Set `SMTP_PASS` in Hostinger to the mailbox's password so the team receives notifications, then send a test enquiry. The mail server refused the first password on 30 December 2026. The dashboard shows a notice until it is right, and enquiries are saved either way. The other email settings are in place
 - [x] Deploy a second time and check that the database is kept, which proves it sits outside the app's folder. The test enquiry sent before that update is PRC-2612-69KLA: look for it in the dashboard, then close or delete it
 - [ ] Add your LinkedIn and Facebook page addresses
 - [ ] Add PulseResearch's website address to `site.group.pulse.url` (`src/config/site.ts`) once it is live. Its email, phone and WhatsApp are confirmed, and academic enquiries already go to its inbox

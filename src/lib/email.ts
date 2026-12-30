@@ -5,28 +5,59 @@ import { escapeHtml } from "@/lib/request";
 
 let transporter: Transporter | null | undefined;
 
+function smtpOptions() {
+  const port = Number(process.env.SMTP_PORT ?? 465);
+  const user = process.env.SMTP_USER?.trim();
+  return {
+    host: process.env.SMTP_HOST?.trim(),
+    port,
+    secure: (process.env.SMTP_SECURE ?? (port === 465 ? "true" : "false")) === "true",
+    // Pasted passwords often bring a stray space or line break, which the mail server would refuse.
+    auth: user ? { user, pass: process.env.SMTP_PASS?.trim() ?? "" } : undefined,
+  };
+}
+
 function getTransporter() {
   if (transporter !== undefined) return transporter;
   if (!emailConfigured()) {
     transporter = null;
     return transporter;
   }
-  const host = process.env.SMTP_HOST?.trim();
-  const port = Number(process.env.SMTP_PORT ?? 465);
-  const secure = (process.env.SMTP_SECURE ?? (port === 465 ? "true" : "false")) === "true";
-  transporter = nodemailer.createTransport({
-    host,
-    port,
-    secure,
-    auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS ?? "" } : undefined,
-  });
+  transporter = nodemailer.createTransport(smtpOptions());
   return transporter;
 }
 
 /** True once email can be sent: a server is set and, when it needs a sign-in, so is the password. */
 export function emailConfigured() {
-  const missingPassword = Boolean(process.env.SMTP_USER?.trim()) && !process.env.SMTP_PASS;
+  const missingPassword = Boolean(process.env.SMTP_USER?.trim()) && !process.env.SMTP_PASS?.trim();
   return Boolean(process.env.SMTP_HOST?.trim()) && !missingPassword;
+}
+
+export type MailStatus = "off" | "ready" | "refused" | "unreachable";
+
+const MAIL_CHECK_MS = 5 * 60 * 1000;
+let mailCheck: { at: number; status: Promise<MailStatus> } | undefined;
+
+/**
+ * Whether the mail server lets the site sign in, for the dashboard. Each answer is kept for five minutes, so
+ * reloading the page with a wrong password does not look to the mail server like someone guessing it.
+ */
+export function mailStatus(): Promise<MailStatus> {
+  if (!emailConfigured()) return Promise.resolve("off");
+  if (!mailCheck || Date.now() - mailCheck.at > MAIL_CHECK_MS) mailCheck = { at: Date.now(), status: signInToMailServer() };
+  return mailCheck.status;
+}
+
+async function signInToMailServer(): Promise<MailStatus> {
+  const probe = nodemailer.createTransport({ ...smtpOptions(), connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 8000 });
+  try {
+    await probe.verify();
+    return "ready";
+  } catch (error) {
+    return (error as { code?: string }).code === "EAUTH" ? "refused" : "unreachable";
+  } finally {
+    probe.close();
+  }
 }
 
 export function teamInbox() {
