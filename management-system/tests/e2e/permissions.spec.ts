@@ -47,3 +47,22 @@ test("API routes require a session and respect roles", async ({ browser, request
   expect((await page.request.get("/api/export/time")).status()).toBe(200);
   await pc.close();
 });
+
+test("adding an employee with an email already in use fails and leaves that account untouched", async ({ browser }) => {
+  const chanda = await uidOf(CHANDA);
+  const before = await docs("users").then((rows) => rows.find((row) => row.id === chanda)!);
+  const pc = await computer(browser);
+  const page = await signIn(pc, ADMIN);
+  await page.goto("/team/new");
+  await page.locator("input[name=displayName]").fill("Duplicate Person");
+  await page.locator("input[name=email]").fill(CHANDA);
+  await page.locator("input[name=password]").fill("Another-pass-123");
+  await page.getByRole("button", { name: "Create employee account" }).click();
+  await expect(page.getByText(/already uses that email address/i).first()).toBeVisible();
+  await expect(page).toHaveURL(/\/team\/new/);
+  const after = await docs("users").then((rows) => rows.find((row) => row.id === chanda)!);
+  expect(after.displayName).toBe(before.displayName);
+  expect(after.role).toBe("employee");
+  expect((await docs("users")).filter((row) => row.email === CHANDA)).toHaveLength(1);
+  await pc.close();
+});

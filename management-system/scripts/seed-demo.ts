@@ -1,10 +1,12 @@
 /**
  * Fills a LOCAL database with realistic demo data: an administrator, two
  * employees, clients, assignments across both research tracks, time logs,
- * work reports and attendance. It wipes the database first, so it refuses to
- * run unless DATABASE_URL points at this computer (127.0.0.1 or localhost).
+ * work reports and attendance. It WIPES the database first, so it refuses to
+ * run unless DATABASE_URL points at this computer, the database name is
+ * repeated after --wipe, NODE_ENV is not production, and every existing
+ * account is a demo account.
  *
- *   npm run seed:demo
+ *   npm run seed:demo -- --wipe prms
  */
 import type { ResultSetHeader } from "mysql2/promise";
 import { closePool, query, saveDoc } from "../src/lib/data/db";
@@ -17,8 +19,14 @@ import type { Assignment, AttendanceRecord, Client, TimeLog, UserProfile, WorkRe
 
 const target = databaseUrl();
 const host = target ? new URL(target).hostname : "";
+const databaseName = target ? new URL(target).pathname.replace(/^\//, "") : "";
+const wipeIndex = process.argv.indexOf("--wipe");
 if (!target || !["127.0.0.1", "localhost", "::1"].includes(host)) {
   console.error("Refusing to seed: DATABASE_URL must point at a database on this computer (127.0.0.1 or localhost).");
+  process.exit(1);
+}
+if (process.env.NODE_ENV === "production" || wipeIndex === -1 || process.argv[wipeIndex + 1] !== databaseName) {
+  console.error(`Refusing to seed: this deletes everything in "${databaseName}". Run: npm run seed:demo -- --wipe ${databaseName}`);
   process.exit(1);
 }
 
@@ -48,6 +56,13 @@ const TABLES = [
 ];
 
 async function wipe() {
+  // Never wipe a database that holds real accounts.
+  const rows = await query("SELECT email FROM users WHERE email IS NOT NULL");
+  const real = rows.map((row) => String(row.email)).filter((email) => !email.endsWith("@primeresearch.test"));
+  if (real.length) {
+    console.error(`Refusing to seed: the database holds ${real.length} real account(s).`);
+    process.exit(1);
+  }
   for (const name of TABLES) await query<ResultSetHeader>(`DELETE FROM \`${name}\``);
 }
 

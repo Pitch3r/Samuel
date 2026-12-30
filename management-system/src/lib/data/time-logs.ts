@@ -51,13 +51,11 @@ export async function createTimeLog(
     note: input.note,
     createdAt: nowISO(),
   };
-  // The entry and the assignment's running total are written together.
+  // The entry and the assignment's running total are written together, locking the assignment first.
   await inTransaction(async (conn) => {
+    const assignment = input.assignmentId ? await getDoc(T.assignments, input.assignmentId, { conn, lock: true }) : null;
     await saveDoc(T.timeLogs, record, conn);
-    if (input.assignmentId) {
-      const assignment = await getDoc(T.assignments, input.assignmentId, { conn, lock: true });
-      if (assignment) await saveDoc(T.assignments, { ...assignment, loggedHours: round((assignment.loggedHours ?? 0) + input.hours, 2) }, conn);
-    }
+    if (assignment) await saveDoc(T.assignments, { ...assignment, loggedHours: round((assignment.loggedHours ?? 0) + input.hours, 2) }, conn);
   });
   await logActivity(viewer, {
     action: "time.logged",
@@ -71,13 +69,16 @@ export async function createTimeLog(
 export async function deleteTimeLog(viewer: Viewer, id: string) {
   // One transaction, so deleting the same entry twice at once only subtracts its hours once.
   const log = await inTransaction(async (conn) => {
+    // Read the entry, lock its assignment, then lock and re-check the entry (assignment first, as elsewhere).
+    const peek = await getDoc(T.timeLogs, id, { conn });
+    if (!peek) throw new NotFoundError("That time entry could not be found.");
+    const assignment = peek.assignmentId ? await getDoc(T.assignments, peek.assignmentId, { conn, lock: true }) : null;
     const found = await getDoc(T.timeLogs, id, { conn, lock: true });
     if (!found) throw new NotFoundError("That time entry could not be found.");
     if (!viewer.isAdmin && found.uid !== viewer.uid) throw new NotAllowedError();
     await deleteDoc(T.timeLogs, id, conn);
-    if (found.assignmentId) {
-      const assignment = await getDoc(T.assignments, found.assignmentId, { conn, lock: true });
-      if (assignment) await saveDoc(T.assignments, { ...assignment, loggedHours: Math.max(round((assignment.loggedHours ?? 0) - found.hours, 2), 0) }, conn);
+    if (assignment && assignment.id === found.assignmentId) {
+      await saveDoc(T.assignments, { ...assignment, loggedHours: Math.max(round((assignment.loggedHours ?? 0) - found.hours, 2), 0) }, conn);
     }
     return found;
   });

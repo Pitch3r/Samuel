@@ -8,6 +8,7 @@ import { createInterface } from "node:readline/promises";
 import type { ResultSetHeader } from "mysql2/promise";
 import { closePool, query } from "../src/lib/data/db";
 import { createAccount, setPassword } from "../src/lib/data/users";
+import { endAllSessionsFor } from "../src/lib/data/sessions";
 
 function arg(name: string) {
   const index = process.argv.indexOf(`--${name}`);
@@ -37,6 +38,7 @@ async function main() {
       process.exit(1);
     }
     await setPassword(existing.id, password);
+    await endAllSessionsFor(existing.id, "password-reset");
     await query<ResultSetHeader>("UPDATE users SET doc = JSON_SET(doc, '$.status', 'active') WHERE id = ?", [existing.id]);
     console.log(`Password reset for the administrator ${email}.`);
   } else {

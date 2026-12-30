@@ -132,10 +132,11 @@ export async function POST(request: Request, context: RouteContext<"/api/avatar/
   const type = sniffImage(data);
   if (!type || !Object.hasOwn(TYPES, file.type)) return reply(415, { ok: false, message: "Use a JPEG, PNG or WebP image." });
 
-  const photoPath = `profiles/${uid}/photo-${Date.now()}.${TYPES[type]}`;
+  // Build the path from the stored uid, never from the URL's spelling of it.
+  const photoPath = `profiles/${user.uid}/photo-${Date.now()}.${TYPES[type]}`;
   try {
     await saveFile(photoPath, data);
-    await updateProfile(uid, { photoPath, photoUpdatedAt: nowISO() });
+    await updateProfile(user.uid, { photoPath, photoUpdatedAt: nowISO() });
   } catch (error) {
     console.error(error);
     await removeStored(photoPath);

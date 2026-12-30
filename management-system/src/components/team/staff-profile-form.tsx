@@ -51,7 +51,7 @@ export function StaffProfileForm({
                 <Input name="displayName" autoComplete="off" defaultValue={values.displayName} maxLength={80} placeholder="For example, Chanda Mwila" />
               </Field>
               <Field label="Email address" name="email" required hint="Their work email. It is also their sign-in name.">
-                <Input name="email" type="email" autoComplete="off" defaultValue={values.email} maxLength={200} placeholder="name@primeresearch.co.zm" />
+                <Input name="email" type="email" autoComplete="off" defaultValue={values.email} maxLength={200} placeholder="name@primeresearchconsultants.co.zm" />
               </Field>
             </div>
             <PasswordInput

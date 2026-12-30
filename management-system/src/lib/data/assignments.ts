@@ -312,6 +312,8 @@ export async function deleteAssignment(viewer: Viewer, id: string) {
   assertAdmin(viewer);
   const assignment = await requireAssignment(viewer, id);
   await inTransaction(async (conn) => {
+    // Lock the assignment first, the same order every other writer uses.
+    if (!(await getDoc(T.assignments, id, { conn, lock: true }))) throw new NotFoundError("That assignment could not be found.");
     await deleteDocs(T.files, { assignment_id: id }, conn);
     await deleteDocs(T.updates, { assignment_id: id }, conn);
     // Time already logged stays on the timesheet, detached from the assignment.
@@ -553,6 +555,8 @@ export async function removeMilestone(viewer: Viewer, id: string, milestoneId: s
 export async function addFile(viewer: Viewer, id: string, file: { name: string; contentType: string; data: Buffer; kind: FileKind }) {
   const assignment = await requireAssignment(viewer, id);
   assertOpenFor(viewer, assignment);
+  // Use the stored id (ids compare exactly, but never build a path from the URL's spelling).
+  id = assignment.id;
   const fileId = newId(12);
   const safeName = file.name.replace(/[^\w.\- ()]+/g, "_").slice(-120) || "file";
   const storagePath = `assignments/${id}/${fileId}-${safeName}`;

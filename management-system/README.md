@@ -124,11 +124,11 @@ npm install
 # Create a database and user, then put its address in .env.local:
 #   DATABASE_URL=mysql://prms:password@127.0.0.1:3306/prms
 #   SETUP_KEY=local-setup-key-123
-npm run seed:demo            # demo staff, clients, assignments, hours and reports (local databases only)
+npm run seed:demo -- --wipe prms   # demo data; WIPES the named local database first
 npm run dev                  # the app at http://localhost:3000
 ```
 
-Demo logins (password `Prime2026!demo`): `admin@primeresearch.test`, `chanda@primeresearch.test`, `mutale@primeresearch.test`. The seed script wipes the database first, so it refuses to run unless `DATABASE_URL` points at your own computer.
+Demo logins (password `Prime2026!demo`): `admin@primeresearch.test`, `chanda@primeresearch.test`, `mutale@primeresearch.test`. The seed script wipes the database first, so it refuses to run unless `DATABASE_URL` points at your own computer, you repeat the database name after `--wipe`, and every existing account is a demo account.
 
 ## 8. Security, privacy and limits
 

@@ -2,7 +2,7 @@ import "server-only";
 import { createReadStream } from "node:fs";
 import { chmod, mkdir, rename, rm, stat, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { storageDir } from "@/lib/env";
+import { storageAtRisk, storageDir } from "@/lib/env";
 import { newId } from "@/lib/ids";
 
 /*
@@ -13,6 +13,10 @@ import { newId } from "@/lib/ids";
  */
 
 function resolveKey(key: string) {
+  if (storageAtRisk()) {
+    // A deployment replaces the app folder, so files kept inside it would be lost.
+    throw new Error("STORAGE_DIR must point to a folder outside the app folder in production. See README, section 3.");
+  }
   const root = storageDir();
   const full = path.resolve(root, key);
   if (!full.startsWith(root + path.sep)) throw new Error("Invalid storage key.");

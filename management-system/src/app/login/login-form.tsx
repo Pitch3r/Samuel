@@ -79,7 +79,7 @@ export function LoginForm({ next, needLocation, notice }: { next?: string; needL
         <label htmlFor="email" className="field-label">
           Email address
         </label>
-        <input id="email" name="email" type="email" autoComplete="username" required className="field-input" placeholder="name@primeresearch.co.zm" />
+        <input id="email" name="email" type="email" autoComplete="username" required className="field-input" placeholder="name@primeresearchconsultants.co.zm" />
       </div>
       <div>
         <label htmlFor="password" className="field-label">

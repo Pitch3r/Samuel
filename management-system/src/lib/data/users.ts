@@ -1,6 +1,6 @@
 import "server-only";
 import { checkPassword, hashPassword } from "@/lib/auth/password";
-import { countDocs, findDocs, getDoc, inTransaction, query, saveDoc, updateDoc } from "@/lib/data/db";
+import { countDocs, findDocs, getDoc, inTransaction, insertDoc, query, saveDoc, updateDoc } from "@/lib/data/db";
 import { NotFoundError, T, nowISO, type UserDoc } from "@/lib/data/core";
 import { newId } from "@/lib/ids";
 import { DEFAULT_TARGETS, type EmploymentType, type Role, type UserStatus } from "@/lib/constants";
@@ -136,10 +136,8 @@ export async function createAccount(input: NewAccount) {
   };
   const passwordHash = await hashPassword(input.password);
   try {
-    await inTransaction(async (conn) => {
-      await saveDoc(T.users, toDoc(profile), conn);
-      await query<ResultSetHeader>("UPDATE users SET password_hash = ? WHERE id = ?", [passwordHash, uid], conn);
-    });
+    // A plain insert: an email already in use fails instead of replacing that account.
+    await insertDoc(T.users, toDoc(profile), undefined, { password_hash: passwordHash });
   } catch (error) {
     if (isDuplicate(error)) throw new EmailInUseError();
     throw error;
@@ -152,8 +150,11 @@ export async function createAccount(input: NewAccount) {
  * account is reported only to someone who knows its password.
  */
 export async function verifyCredentials(email: string, password: string) {
-  const rows = await query("SELECT id, password_hash FROM users WHERE email = ? LIMIT 1", [email.trim().toLowerCase()]);
-  const row = rows[0] as { id: string; password_hash: string | null } | undefined;
+  const normalised = email.trim().toLowerCase();
+  const rows = await query("SELECT id, email, password_hash FROM users WHERE email = ? LIMIT 1", [normalised]);
+  const found = rows[0] as { id: string; email: string; password_hash: string | null } | undefined;
+  // Only an exact match counts (the column compares exactly, and this double-checks it).
+  const row = found && found.email === normalised ? found : undefined;
   const ok = await checkPassword(password, row?.password_hash);
   return ok && row ? row.id : null;
 }
@@ -222,8 +223,9 @@ export async function touchLastSeen(uid: string) {
  */
 export async function deleteAccount(uid: string) {
   const now = nowISO();
-  const orphaned: { id: string; ref: string; title: string }[] = [];
+  let orphaned: { id: string; ref: string; title: string }[] = [];
   await inTransaction(async (conn) => {
+    orphaned = [];
     const updated = await updateDoc(
       T.users,
       uid,

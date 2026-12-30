@@ -48,7 +48,9 @@ export function storageDir() {
 
 /** True when uploads would be kept inside the app folder in production, where a deployment deletes them. */
 export function storageAtRisk() {
-  return isProduction && !process.env.STORAGE_DIR?.trim();
+  if (!isProduction) return false;
+  const relative = path.relative(process.cwd(), storageDir());
+  return !relative.startsWith("..") && !path.isAbsolute(relative);
 }
 
 const DEV_SECRET = "development-only-secret-for-the-management-system-do-not-use";

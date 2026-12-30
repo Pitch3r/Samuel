@@ -13,7 +13,7 @@ export const organisation = {
   city: "Lusaka, Zambia",
   timeZone: "Africa/Lusaka",
   currency: "ZMW",
-  website: "https://www.primeresearch.co.zm",
+  website: "https://www.primeresearchconsultants.co.zm",
   integrityNote:
     "We teach, advise and review so that the work, and the understanding behind it, remain the researcher's. We do not write assessed work for submission on a student's behalf.",
 } as const;

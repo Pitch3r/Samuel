@@ -1,5 +1,5 @@
 import "server-only";
-import { inTransaction, query } from "@/lib/data/db";
+import { query } from "@/lib/data/db";
 import { sha256 } from "@/lib/ids";
 import type { ResultSetHeader } from "mysql2/promise";
 
@@ -10,22 +10,18 @@ import type { ResultSetHeader } from "mysql2/promise";
 export async function consumeRateLimit(key: string, { limit, windowMs }: { limit: number; windowMs: number }) {
   const id = sha256(key).slice(0, 40);
   const now = Date.now();
-  return inTransaction(async (conn) => {
-    const rows = await query("SELECT hits, window_start FROM rate_limits WHERE id = ? FOR UPDATE", [id], conn);
-    const row = rows[0] as { hits: number; window_start: number | string } | undefined;
-    if (!row || now - Number(row.window_start) >= windowMs) {
-      await query<ResultSetHeader>(
-        `INSERT INTO rate_limits (id, doc, hits, window_start, expires_at) VALUES (?, '{}', 1, ?, ?)
-         ON DUPLICATE KEY UPDATE hits = 1, window_start = VALUES(window_start), expires_at = VALUES(expires_at)`,
-        [id, now, now + windowMs],
-        conn,
-      );
-      return true;
-    }
-    if (row.hits >= limit) return false;
-    await query<ResultSetHeader>("UPDATE rate_limits SET hits = hits + 1 WHERE id = ?", [id], conn);
-    return true;
-  });
+  // One atomic statement: start a new window when the old one has ended, otherwise count the hit.
+  // (MySQL applies the assignments left to right, so hits is decided before window_start moves.)
+  await query<ResultSetHeader>(
+    `INSERT INTO rate_limits (id, doc, hits, window_start, expires_at) VALUES (?, '{}', 1, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       hits = IF(? - window_start >= ?, 1, hits + 1),
+       expires_at = IF(? - window_start >= ?, ?, expires_at),
+       window_start = IF(? - window_start >= ?, ?, window_start)`,
+    [id, now, now + windowMs, now, windowMs, now, windowMs, now + windowMs, now, windowMs, now],
+  );
+  const rows = await query("SELECT hits FROM rate_limits WHERE id = ?", [id]);
+  return Number(rows[0]?.hits ?? 1) <= limit;
 }
 
 export async function clearRateLimit(key: string) {

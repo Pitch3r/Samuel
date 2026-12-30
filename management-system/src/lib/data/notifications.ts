@@ -1,5 +1,6 @@
 import "server-only";
-import { countDocs, findDocs, inTransaction, saveDoc } from "@/lib/data/db";
+import type { ResultSetHeader } from "mysql2/promise";
+import { countDocs, findDocs, query, saveDoc } from "@/lib/data/db";
 import { T, nowISO } from "@/lib/data/core";
 import { newId } from "@/lib/ids";
 import { uniq } from "@/lib/utils";
@@ -9,15 +10,10 @@ export async function notify(uids: string[], message: { title: string; body?: st
   const targets = uniq(uids.filter(Boolean));
   if (!targets.length) return;
   const createdAt = nowISO();
-  await inTransaction(async (conn) => {
-    for (const uid of targets) {
-      await saveDoc(
-        T.notifications,
-        { id: newId(12), uid, title: message.title, body: message.body ?? "", href: message.href ?? "", read: false, createdAt },
-        conn,
-      );
-    }
-  });
+  // One insert per person, outside any transaction, so notifying never holds locks.
+  for (const uid of targets) {
+    await saveDoc(T.notifications, { id: newId(12), uid, title: message.title, body: message.body ?? "", href: message.href ?? "", read: false, createdAt });
+  }
 }
 
 /** Notifies every active administrator. */
@@ -44,8 +40,5 @@ export async function markNotificationRead(uid: string, id: string) {
 }
 
 export async function markAllNotificationsRead(uid: string) {
-  await inTransaction(async (conn) => {
-    const unread = await findDocs(T.notifications, { uid, is_read: 0 }, { conn, lock: true });
-    for (const item of unread) await saveDoc(T.notifications, { ...item, read: true }, conn);
-  });
+  await query<ResultSetHeader>("UPDATE notifications SET is_read = 1, doc = JSON_SET(doc, '$.read', true) WHERE uid = ? AND is_read = 0", [uid]);
 }

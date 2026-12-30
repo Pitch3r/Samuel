@@ -32,24 +32,60 @@ export function pool(): Pool {
 
 const SCHEMA_VERSION = 1;
 
-/** Tables with their extra columns and indexes. Every table also has `id` and `doc`. */
+/*
+ * Tables with their extra columns and indexes. Every table also has `id` and
+ * `doc`. Ids and lookup columns compare exactly (binary), so "ABC" never
+ * matches "abc" and accents are never folded together.
+ */
+const KEY = "VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin";
 const TABLES: Record<string, string[]> = {
-  users: ["email VARCHAR(200) NULL", "role VARCHAR(16) NOT NULL", "password_hash VARCHAR(255) NULL", "UNIQUE KEY users_email (email)"],
+  users: [
+    "email VARCHAR(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL",
+    "role VARCHAR(16) NOT NULL",
+    "password_hash VARCHAR(255) NULL",
+    "UNIQUE KEY users_email (email)",
+  ],
   categories: [],
   clients: [],
-  assignments: ["status VARCHAR(20) NOT NULL", "client_id VARCHAR(64) NULL", "category_id VARCHAR(64) NOT NULL", "KEY assignments_client (client_id)", "KEY assignments_category (category_id)"],
-  assignment_assignees: ["uid VARCHAR(64) NOT NULL", "KEY assignment_assignees_uid (uid)"],
-  assignment_updates: ["assignment_id VARCHAR(64) NOT NULL", "KEY assignment_updates_assignment (assignment_id)"],
-  assignment_files: ["assignment_id VARCHAR(64) NOT NULL", "KEY assignment_files_assignment (assignment_id)"],
-  time_logs: ["uid VARCHAR(64) NOT NULL", "assignment_id VARCHAR(64) NULL", "date CHAR(10) NOT NULL", "KEY time_logs_uid (uid)", "KEY time_logs_date (date)", "KEY time_logs_assignment (assignment_id)"],
-  work_reports: ["uid VARCHAR(64) NOT NULL", "KEY work_reports_uid (uid)"],
-  attendance: ["uid VARCHAR(64) NOT NULL", "date CHAR(10) NOT NULL", "KEY attendance_uid (uid)", "KEY attendance_date (date)"],
+  assignments: [
+    "status VARCHAR(20) NOT NULL",
+    `client_id ${KEY} NULL`,
+    `category_id ${KEY} NOT NULL`,
+    "KEY assignments_client (client_id)",
+    "KEY assignments_category (category_id)",
+  ],
+  assignment_assignees: [`uid ${KEY} NOT NULL`, "KEY assignment_assignees_uid (uid)"],
+  assignment_updates: [`assignment_id ${KEY} NOT NULL`, "KEY assignment_updates_assignment (assignment_id)"],
+  assignment_files: [`assignment_id ${KEY} NOT NULL`, "KEY assignment_files_assignment (assignment_id)"],
+  time_logs: [
+    `uid ${KEY} NOT NULL`,
+    `assignment_id ${KEY} NULL`,
+    "date CHAR(10) CHARACTER SET ascii NOT NULL",
+    "KEY time_logs_uid (uid)",
+    "KEY time_logs_date (date)",
+    "KEY time_logs_assignment (assignment_id)",
+  ],
+  work_reports: [`uid ${KEY} NOT NULL`, "KEY work_reports_uid (uid)"],
+  attendance: [`uid ${KEY} NOT NULL`, "date CHAR(10) CHARACTER SET ascii NOT NULL", "KEY attendance_uid (uid)", "KEY attendance_date (date)"],
   devices: [],
-  sessions: ["uid VARCHAR(64) NOT NULL", "ended_at VARCHAR(32) NULL", "expires_at VARCHAR(32) NOT NULL", "KEY sessions_uid (uid)", "KEY sessions_open (ended_at)"],
-  login_events: ["at VARCHAR(32) NOT NULL", "KEY login_events_at (at)"],
+  sessions: [
+    `uid ${KEY} NOT NULL`,
+    "ended_at VARCHAR(32) CHARACTER SET ascii NULL",
+    "expires_at VARCHAR(32) CHARACTER SET ascii NOT NULL",
+    "KEY sessions_uid (uid)",
+    "KEY sessions_open (ended_at)",
+  ],
+  login_events: ["at VARCHAR(32) CHARACTER SET ascii NOT NULL", "KEY login_events_at (at)"],
   settings: [],
-  notifications: ["uid VARCHAR(64) NOT NULL", "is_read TINYINT(1) NOT NULL DEFAULT 0", "KEY notifications_uid (uid, is_read)"],
-  activity: ["at VARCHAR(32) NOT NULL", "entity_id VARCHAR(64) NOT NULL", "actor_id VARCHAR(64) NOT NULL", "KEY activity_at (at)", "KEY activity_entity (entity_id)", "KEY activity_actor (actor_id)"],
+  notifications: [`uid ${KEY} NOT NULL`, "is_read TINYINT(1) NOT NULL DEFAULT 0", "KEY notifications_uid (uid, is_read)"],
+  activity: [
+    "at VARCHAR(32) CHARACTER SET ascii NOT NULL",
+    `entity_id ${KEY} NOT NULL`,
+    `actor_id ${KEY} NOT NULL`,
+    "KEY activity_at (at)",
+    "KEY activity_entity (entity_id)",
+    "KEY activity_actor (actor_id)",
+  ],
   announcements: [],
   counters: [],
   rate_limits: ["hits INT NOT NULL", "window_start BIGINT NOT NULL", "expires_at BIGINT NOT NULL", "KEY rate_limits_expires (expires_at)"],
@@ -67,8 +103,8 @@ async function migrate() {
         // assignment_assignees has no document: one row per person on an assignment.
         const base =
           name === "assignment_assignees"
-            ? ["assignment_id VARCHAR(64) NOT NULL", "PRIMARY KEY (assignment_id, uid)"]
-            : ["id VARCHAR(64) NOT NULL PRIMARY KEY", "doc LONGTEXT NOT NULL"];
+            ? [`assignment_id ${KEY} NOT NULL`, "PRIMARY KEY (assignment_id, uid)"]
+            : [`id ${KEY} NOT NULL PRIMARY KEY`, "doc LONGTEXT NOT NULL"];
         const definition = name === "assignment_assignees" ? [base[0]!, ...columns, base[1]!] : [...base, ...columns];
         await conn.query(
           `CREATE TABLE IF NOT EXISTS \`${name}\` (${definition.join(", ")}) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
@@ -97,20 +133,32 @@ export async function query<T extends RowDataPacket[] | ResultSetHeader = RowDat
   return result;
 }
 
-/** Runs work in one transaction; it is rolled back if anything throws. */
+const DEADLOCK = 1213;
+
+/**
+ * Runs work in one transaction; it is rolled back if anything throws. When
+ * the database picks this transaction as a deadlock victim, the work is run
+ * again (up to three times), so the callback must only touch the database.
+ */
 export async function inTransaction<R>(work: (conn: PoolConnection) => Promise<R>): Promise<R> {
   await ready();
-  const conn = await pool().getConnection();
-  try {
-    await conn.beginTransaction();
-    const result = await work(conn);
-    await conn.commit();
-    return result;
-  } catch (error) {
-    await conn.rollback().catch(() => undefined);
-    throw error;
-  } finally {
-    conn.release();
+  for (let attempt = 1; ; attempt++) {
+    const conn = await pool().getConnection();
+    try {
+      await conn.beginTransaction();
+      const result = await work(conn);
+      await conn.commit();
+      return result;
+    } catch (error) {
+      await conn.rollback().catch(() => undefined);
+      if ((error as { errno?: number }).errno === DEADLOCK && attempt < 3) {
+        await new Promise((resolve) => setTimeout(resolve, 10 + Math.random() * 40));
+        continue;
+      }
+      throw error;
+    } finally {
+      conn.release();
+    }
   }
 }
 
@@ -201,7 +249,22 @@ export async function countDocs<T extends { id: string }>(table: Table<T>, where
   return Number(rows[0]?.total ?? 0);
 }
 
-/** Inserts or replaces a whole document. */
+/**
+ * Inserts a new document. Unlike saveDoc it never replaces an existing row,
+ * so a clash on any unique key (such as an email address) raises ER_DUP_ENTRY.
+ */
+export async function insertDoc<T extends { id: string }>(table: Table<T>, doc: T, conn?: Conn, extra: Record<string, Value> = {}) {
+  const columns = { doc: serialise(doc), ...(table.columns?.(doc) ?? {}), ...extra };
+  const names = Object.keys(columns);
+  await query<ResultSetHeader>(
+    `INSERT INTO ${ident(table.name)} (id, ${names.map(ident).join(", ")}) VALUES (?, ${names.map(() => "?").join(", ")})`,
+    [doc.id, ...Object.values(columns)],
+    conn,
+  );
+  return doc;
+}
+
+/** Inserts or replaces a whole document (by id). Never use it to create rows with other unique keys. */
 export async function saveDoc<T extends { id: string }>(table: Table<T>, doc: T, conn?: Conn) {
   const columns = { doc: serialise(doc), ...(table.columns?.(doc) ?? {}) };
   const names = Object.keys(columns);
