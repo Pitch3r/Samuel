@@ -101,11 +101,15 @@ See `.env.example` for a ready-to-copy template.
 | `DATABASE_AUTH_TOKEN` | Turso token, if you use Turso |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Dashboard sign-in. The password must be 12 or more characters in production |
 | `SESSION_SECRET` | Optional. Signs admin sessions and salts stored IP hashes. Leave it empty and the site makes its own, kept in a `session-secret` file beside the database. With a remote database, set a random string of 32 or more characters |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Outgoing email. For Hostinger mail: `smtp.hostinger.com`, `465`, `true` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Outgoing email. For Hostinger mail: `smtp.hostinger.com`, `465`, `true`. `SMTP_PASS` can stay empty: see Mailbox password below |
 | `MAIL_FROM` | Sender, for example `Primeresearch Consultants <info@primeresearchconsultants.co.zm>` |
 | `MAIL_TO` | Inbox that receives new submission notifications |
 | `MAIL_TO_ACADEMIC` | Inbox for academic enquiries, which belong to PulseResearch. Empty sends them to PulseResearch's email in `src/config/site.ts` (research@pulseprodigy.com), tagged `[PulseResearch]` |
 | `TRUSTED_PROXY_HOPS` | Which address in `X-Forwarded-For` is the visitor's, counted from the right (default `1`). Rate limits use it, so it must be one a visitor cannot fake: see Trusted proxies below. Run the app behind a proxy rather than exposed directly |
+
+### Mailbox password
+
+Whenever the mailbox's password is missing or refused, the dashboard's Overview page asks for it. The site tries what you paste with the mail server at once, keeps it only if it works, and sends a test message to the team's inbox. It is stored in a `mail-password` file beside the database and wins over `SMTP_PASS`; delete the file to go back to that setting. Use an app password made for the website rather than the mailbox's own password, so that changing one never breaks the other. With a remote database there is no folder for the file, so set `SMTP_PASS`.
 
 ## Deployment
 
@@ -126,7 +130,7 @@ On Hostinger, primeresearchconsultants.co.zm is already set up as a website on t
 
    The build uses webpack (`next build --webpack`) because Hostinger's build servers cannot run Turbopack, the newer default.
 
-3. Keep the database outside the app's folder. Hostinger replaces that folder on every deployment, and the default location inside it would lose every enquiry. Set `DATABASE_URL` to a full path elsewhere in the account, for example `file:/home/<account>/domains/primeresearchconsultants.co.zm/data/primeresearch.db`. The folder is created on first use. Include it in your backups.
+3. Keep the database outside the app's folder. Hostinger replaces that folder on every deployment, and the default location inside it would lose every enquiry. Set `DATABASE_URL` to a full path elsewhere in the account, for example `file:/home/<account>/domains/primeresearchconsultants.co.zm/data/primeresearch.db`. The folder is created on first use. Back up the whole folder, because the newest entries sit in the `-wal` file beside the database, and keep the copy private: the site's session secret and mailbox password are in there too.
 4. Point your domain at the app and enable HTTPS, unless your host has already done both.
 5. Check that the app works out visitors' addresses correctly: see Trusted proxies below.
 
@@ -182,7 +186,7 @@ The site went live at https://www.primeresearchconsultants.co.zm on 29 December 
 - [ ] Add your PACRA registration, TPIN and data protection registration numbers in `src/config/site.ts`
 - [ ] Register with the Office of the Data Protection Commissioner if you have not already, and ask a legal adviser to review `src/content/legal.ts`
 - [x] Set a strong `ADMIN_PASSWORD` in Hostinger (done on 30 December 2026). `ADMIN_EMAIL` is info@primeresearchconsultants.co.zm
-- [ ] Set `SMTP_PASS` in Hostinger to the mailbox's password so the team receives notifications, then send a test enquiry. The mail server refused the first password on 30 December 2026. The dashboard shows a notice until it is right, and enquiries are saved either way. The other email settings are in place
+- [ ] Connect email: create an app password for info@primeresearchconsultants.co.zm in Hostinger, paste it into the box on the dashboard's Overview page, and look for the test message in the inbox. The mail server refused every sign-in with `SMTP_PASS` on 30 December 2026. Enquiries are saved either way, and the other email settings are in place
 - [x] Deploy a second time and check that the database is kept, which proves it sits outside the app's folder. The test enquiry sent before that update is PRC-2612-69KLA: look for it in the dashboard, then close or delete it
 - [ ] Add your LinkedIn and Facebook page addresses
 - [ ] Add PulseResearch's website address to `site.group.pulse.url` (`src/config/site.ts`) once it is live. Its email, phone and WhatsApp are confirmed, and academic enquiries already go to its inbox

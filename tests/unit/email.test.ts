@@ -1,49 +1,49 @@
-import net, { type AddressInfo } from "node:net";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { emailConfigured } from "@/lib/email";
+import { canStoreMailPassword, storeMailPassword } from "@/lib/mail-password";
+import { pretendMailServer } from "../support/mail-server";
 
-afterEach(() => vi.unstubAllEnvs());
+let folder: string;
 
-/** A mail server that knows one password and counts how often someone signs in. */
-async function pretendMailServer(password: string) {
-  const signIns: string[] = [];
-  const server = net.createServer((socket) => {
-    socket.on("error", () => {});
-    socket.write("220 pretend\r\n");
-    socket.on("data", (chunk) => {
-      const line = chunk.toString().trim();
-      if (/^EHLO/i.test(line)) socket.write("250-pretend\r\n250 AUTH PLAIN\r\n");
-      else if (/^AUTH PLAIN /i.test(line)) {
-        const given = Buffer.from(line.slice(11), "base64").toString().split("\0")[2] ?? "";
-        signIns.push(given);
-        socket.write(given === password ? "235 welcome\r\n" : "535 5.7.8 Authentication failed\r\n");
-      } else if (/^QUIT/i.test(line)) socket.end("221 bye\r\n");
-      else socket.write("250 ok\r\n");
-    });
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as AddressInfo;
-  vi.stubEnv("SMTP_HOST", "127.0.0.1");
-  vi.stubEnv("SMTP_PORT", String(port));
-  vi.stubEnv("SMTP_SECURE", "false");
-  vi.stubEnv("SMTP_USER", "info@example.com");
-  return { signIns, close: () => new Promise((resolve) => server.close(resolve)) };
+beforeEach(() => {
+  folder = mkdtempSync(path.join(tmpdir(), "email-"));
+  vi.stubEnv("DATABASE_URL", `file:${folder}/data/primeresearch.db`);
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  rmSync(folder, { recursive: true, force: true });
+});
+
+/** A pretend mail server that the site is set up to use. */
+async function connectedMailServer(password: string, refusal?: string) {
+  const server = await pretendMailServer(password, refusal);
+  for (const [name, value] of Object.entries(server.settings)) vi.stubEnv(name, value);
+  return server;
 }
 
-/** A fresh copy of the module, because the answer is remembered between calls. */
+/** A fresh copy of the module, as a separate running copy of the site has, because answers are remembered. */
 async function freshMailStatus() {
   vi.resetModules();
   return (await import("@/lib/email")).mailStatus;
 }
 
 describe("mailStatus", () => {
-  it("is off until email is set up", async () => {
+  it("is off until email is set up, and says when only the password is missing", async () => {
     vi.stubEnv("SMTP_HOST", "");
     expect(await (await freshMailStatus())()).toBe("off");
+    const server = await connectedMailServer("right-password");
+    vi.stubEnv("SMTP_PASS", "");
+    expect(await (await freshMailStatus())()).toBe("no-password");
+    expect(server.signIns).toEqual([]);
+    await server.close();
   });
 
   it("accepts the right password, even when it was pasted with a stray space or line break", async () => {
-    const server = await pretendMailServer("right-password");
+    const server = await connectedMailServer("right-password");
     vi.stubEnv("SMTP_PASS", " right-password\n");
     expect(await (await freshMailStatus())()).toBe("ready");
     expect(server.signIns).toEqual(["right-password"]);
@@ -51,7 +51,7 @@ describe("mailStatus", () => {
   });
 
   it("reports a refused password, and does not try it again on every page load", async () => {
-    const server = await pretendMailServer("right-password");
+    const server = await connectedMailServer("right-password");
     vi.stubEnv("SMTP_PASS", "old-password");
     const mailStatus = await freshMailStatus();
     expect(await Promise.all([mailStatus(), mailStatus()])).toEqual(["refused", "refused"]);
@@ -59,16 +59,43 @@ describe("mailStatus", () => {
     expect(server.signIns).toHaveLength(1);
 
     vi.spyOn(Date, "now").mockReturnValue(Date.now() + 6 * 60 * 1000);
-    vi.stubEnv("SMTP_PASS", "right-password");
-    expect(await mailStatus()).toBe("ready");
+    expect(await mailStatus()).toBe("refused");
+    expect(server.signIns).toHaveLength(2);
     await server.close();
   });
 
-  it("tells a silent mail server from a refused password", async () => {
-    const server = await pretendMailServer("right-password");
+  it("uses a password saved in the dashboard at once, in every running copy of the site", async () => {
+    const server = await connectedMailServer("right-password");
+    vi.stubEnv("SMTP_PASS", "old-password");
+    const copies = [await freshMailStatus(), await freshMailStatus()];
+    expect(await Promise.all(copies.map((mailStatus) => mailStatus()))).toEqual(["refused", "refused"]);
+    expect(storeMailPassword("right-password")).toBe(true);
+    expect(await Promise.all(copies.map((mailStatus) => mailStatus()))).toEqual(["ready", "ready"]);
     await server.close();
+  });
+
+  it("does not call the password wrong when the mail server is silent or only says not now", async () => {
     vi.stubEnv("SMTP_PASS", "right-password");
+    const busy = await connectedMailServer("", "454 4.7.0 Too many attempts, try again later");
     expect(await (await freshMailStatus())()).toBe("unreachable");
+    await busy.close();
+    expect(await (await freshMailStatus())()).toBe("unreachable");
+  });
+});
+
+describe("storeMailPassword", () => {
+  it("keeps the password beside the database, for the site's own account only, and replaces it whole", () => {
+    storeMailPassword("a-much-longer-first-password");
+    storeMailPassword("second");
+    const file = path.join(folder, "data", "mail-password");
+    expect(readFileSync(file, "utf8")).toBe("second");
+    expect(statSync(file).mode & 0o777).toBe(0o600);
+  });
+
+  it("has nowhere to keep one when the database is remote", () => {
+    vi.stubEnv("DATABASE_URL", "libsql://example.turso.io");
+    expect(canStoreMailPassword()).toBe(false);
+    expect(storeMailPassword("a-password")).toBe(false);
   });
 });
 

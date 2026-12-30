@@ -5,8 +5,9 @@ import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { LoaderCircle, Send } from "lucide-react";
 import { FormSuccess } from "@/components/forms/form-success";
 import { useFormSubmit } from "@/components/forms/use-form-submit";
-import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { Checkbox, ChoiceChips, Field, FieldError, Honeypot, Input, Select, Textarea } from "@/components/ui/form-controls";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { courses } from "@/content/training";
 import { trainingFormatOptions, trainingSchema } from "@/lib/validation";
 
@@ -170,10 +171,10 @@ export const TrainingForm = forwardRef<TrainingFormHandle>(function TrainingForm
         </p>
       )}
       <div className="flex justify-end">
-        <Button type="submit" size="lg" disabled={form.status === "submitting"}>
+        <SubmitButton className={buttonClasses({ size: "lg" })} disabled={form.status === "submitting"}>
           {form.status === "submitting" ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Send className="size-4" aria-hidden="true" />}
           {form.status === "submitting" ? "Sending" : "Send training enquiry"}
-        </Button>
+        </SubmitButton>
       </div>
     </form>
   );

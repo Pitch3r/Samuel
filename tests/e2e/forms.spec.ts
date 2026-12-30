@@ -157,3 +157,16 @@ test("academic enquiries are routed to PulseResearch", async ({ page }) => {
   await main.getByRole("button", { name: "Send message" }).click();
   await expect(page.getByText("Thank you. Your message is with us.")).toBeVisible();
 });
+
+test.describe("before a page's script has arrived", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("no form can be sent, so an early press cannot lose an enquiry", async ({ page }) => {
+    for (const address of ["/contact", "/training", "/careers"]) {
+      await page.goto(address);
+      const buttons = page.locator("main form button[type=submit], footer form button[type=submit]");
+      await expect(buttons).toHaveCount(2);
+      for (const button of await buttons.all()) await expect(button).toBeDisabled();
+    }
+  });
+});

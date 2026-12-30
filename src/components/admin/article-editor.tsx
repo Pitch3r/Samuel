@@ -5,8 +5,9 @@ import { startTransition, useActionState, useEffect, useMemo, useRef, useState, 
 import { ExternalLink, Eye, LoaderCircle, PenLine, Save, Send } from "lucide-react";
 import { toast } from "sonner";
 import { previewArticle, saveArticle, type ArticleState } from "@/app/admin/actions";
-import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { articleCategories } from "@/lib/article-categories";
 import { cn, readingMinutes, slugify } from "@/lib/utils";
 import { moveWithArrows } from "@/lib/keyboard";
@@ -210,14 +211,14 @@ export function ArticleEditor({ article, created }: { article: EditableArticle; 
             {words.toLocaleString("en-GB")} words · about {readingMinutes(body)} min read
           </p>
           <div className="flex flex-col gap-2 border-t border-mist pt-5">
-            <Button type="submit" name="status" value="published" onClick={() => setSubmitting("published")} disabled={pending}>
+            <SubmitButton className={buttonClasses({})} name="status" value="published" onClick={() => setSubmitting("published")} disabled={pending}>
               {pending && submitting === "published" ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Send className="size-4" aria-hidden="true" />}
               {status === "published" ? "Update and publish" : "Publish"}
-            </Button>
-            <Button type="submit" name="status" value="draft" variant="outline" onClick={() => setSubmitting("draft")} disabled={pending}>
+            </SubmitButton>
+            <SubmitButton className={buttonClasses({ variant: "outline" })} name="status" value="draft" onClick={() => setSubmitting("draft")} disabled={pending}>
               {pending && submitting === "draft" ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Save className="size-4" aria-hidden="true" />}
               {status === "published" ? "Unpublish and save as draft" : "Save draft"}
-            </Button>
+            </SubmitButton>
             {article.id && status === "published" && (
               <Link
                 href={`/insights/${article.slug}`}

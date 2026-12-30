@@ -17,8 +17,9 @@
 - Keep SSH off on the Hostinger account unless the owner asks for it. The same account holds five other live websites.
 - Hostinger replaces the app's folder on every deployment. `DATABASE_URL` must be a full path outside it, or enquiries are lost (see Deployment in README.md).
 - Hostinger runs the app on a private socket and ignores the port. After form actions Next.js would call `localhost:3000` with the admin cookie, and on a shared server that port can be a stranger's. `src/instrumentation.ts` stops this and `tests/e2e/private-socket.spec.ts` guards it: keep both.
-- To see whether email works, `/api/health` is not enough: it only says the settings are filled in. The dashboard shows a notice when the mail server refuses the site, the runtime log shows `[mail] failed to send`, and Hostinger's mail logs (`mail_logs_list-outbound` and `mail_logs_list-inbound`) show what was delivered.
-- Saving environment variables in Hostinger rebuilds the last uploaded zip by itself.
+- To see whether email works, `/api/health` is not enough: it only says the settings are filled in. `mail_logs_list-access` lists every sign-in to the mailbox and why it failed, the runtime log shows `[mail] failed to send` a few seconds late, and Hostinger's mail logs (`mail_logs_list-outbound` and `mail_logs_list-inbound`) show what was delivered.
+- The mailbox's password belongs in the dashboard, not in Hostinger: on 30 December 2026 the owner entered it there more than once, and the mail server refused every sign-in. The Overview page asks for it when needed, checks it at once and keeps it beside the database, where it wins over `SMTP_PASS` (`src/lib/mail-password.ts`).
+- Because of the private socket fix, a redirect after a form action loads the next page afresh. Its buttons show before its script runs, so forms handled by script use `SubmitButton`, which waits for it.
 - `TRUSTED_PROXY_HOPS` stays at its default on Hostinger, whose forwarded address list ends with the visitor.
 - Hostinger's settings API replaces the whole set of environment variables and hides current values. Once the owner has typed passwords in Hostinger, change single settings there, never through that API.
 

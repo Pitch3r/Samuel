@@ -9,6 +9,8 @@ import { authConfigProblem, checkCredentials, createSession, destroySession, req
 import { getDb, schema } from "@/lib/db";
 import { submissionStatuses } from "@/lib/admin-data";
 import { articleCategories } from "@/lib/article-categories";
+import { sendTestMail, teamInbox, tryMailPassword } from "@/lib/email";
+import { storeMailPassword } from "@/lib/mail-password";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request";
 import { slugify } from "@/lib/utils";
@@ -87,6 +89,34 @@ export async function deleteSubmission(formData: FormData) {
   await db.delete(schema.submissions).where(eq(schema.submissions.id, id));
   revalidatePath("/admin", "layout");
   redirect("/admin/submissions?deleted=1");
+}
+
+/* Email */
+
+/** Tries a mailbox password with the mail server. If it is accepted, saves it and sends a test message to the team. */
+export async function connectMailbox(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const password = String(formData.get("password") ?? "").trim();
+  if (!password) return { error: "Please paste the password first." };
+  // Kept low, because a mail server may lock the mailbox after a run of wrong passwords.
+  const limit = rateLimit("mail-password", { limit: 5, windowMs: 15 * 60 * 1000 });
+  if (!limit.ok) return { error: `Too many tries in a short time. Please try again in ${Math.ceil(limit.retryAfter / 60)} minutes.` };
+
+  const answer = await tryMailPassword(password);
+  if (answer === "refused") {
+    return { error: "The mail server refused that password, so it was not saved. Copy the whole app password again, or create a new one, and try once more." };
+  }
+  if (answer === "unreachable") return { error: "The mail server did not answer, so nothing was saved. Please try again in a few minutes." };
+  if (!storeMailPassword(password)) {
+    return { error: "That password works, but the website could not save it. Set it as SMTP_PASS in your hosting settings instead." };
+  }
+  try {
+    await sendTestMail();
+  } catch (error) {
+    console.error("[mail] the test message failed", error);
+    return { error: "That password works and is saved, but the test message could not be sent. Check MAIL_FROM and MAIL_TO in your hosting settings." };
+  }
+  return { ok: true, message: `Email is working. A test message is on its way to ${teamInbox()}, and new enquiries will arrive there too.` };
 }
 
 /* Subscribers */
