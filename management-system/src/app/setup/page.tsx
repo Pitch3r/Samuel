@@ -4,7 +4,7 @@ import { Logo } from "@/components/brand/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { countAdmins } from "@/lib/data/users";
-import { isFirebaseConfigured } from "@/lib/env";
+import { hasSigningKey, isDatabaseConfigured } from "@/lib/env";
 import { organisation } from "@/lib/constants";
 import { SetupForm } from "./setup-form";
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "First-time setup" };
 export default async function SetupPage() {
   // Always render on request: this page reads live Firestore state.
   await connection();
-  const configured = isFirebaseConfigured();
+  const configured = isDatabaseConfigured() && hasSigningKey();
   const admins = configured ? await countAdmins().catch(() => null) : null;
   const keySet = (process.env.SETUP_KEY?.trim().length ?? 0) >= 12;
 
@@ -25,12 +25,12 @@ export default async function SetupPage() {
         <p className="mt-1.5 text-sm text-slate">Create the administrator account for the {organisation.system}.</p>
         <div className="mt-6">
           {!configured ? (
-            <Callout tone="warning" title="Firebase is not connected yet">
-              Add the Firebase settings described in the README, then reload this page.
+            <Callout tone="warning" title="The database is not connected yet">
+              Add DATABASE_URL and SESSION_SECRET as described in the README, then reload this page.
             </Callout>
           ) : admins === null ? (
             <Callout tone="danger" title="Could not reach Firestore">
-              Check the Firebase project settings and that Firestore has been created for the project.
+              Check DATABASE_URL: the database, user and password must match the ones created in Hostinger.
             </Callout>
           ) : admins > 0 ? (
             <div className="space-y-4">

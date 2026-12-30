@@ -4,13 +4,13 @@ import { viewerOrNull } from "@/lib/auth/session";
 import { getUser, updateProfile } from "@/lib/data/users";
 import { logActivity } from "@/lib/data/activity";
 import { nowISO } from "@/lib/data/core";
-import { bucket } from "@/lib/firebase/admin";
+import { fileSize, openFile, removeFile, saveFile } from "@/lib/storage";
 import type { Viewer } from "@/lib/types";
 
 /*
  * /api/avatar/[uid]: staff profile photos.
  *  GET     any signed-in person may view a colleague's photo (they appear on
- *          shared assignments). Streams the image from Firebase Storage.
+ *          shared assignments). Streams the image from the server's file storage.
  *  POST    upload a new photo (multipart field `photo`): the person themself
  *          or the administrator. JPEG, PNG or WebP up to 3 MB, checked by
  *          content as well as by declared type.
@@ -69,10 +69,7 @@ function mayChange(viewer: Viewer, uid: string) {
 
 async function removeStored(path: string | null) {
   if (!path) return;
-  await bucket()
-    .file(path)
-    .delete({ ignoreNotFound: true })
-    .catch((error: unknown) => console.error("Could not delete old profile photo", error));
+  await removeFile(path).catch((error: unknown) => console.error("Could not delete old profile photo", error));
 }
 
 export async function GET(_request: Request, context: RouteContext<"/api/avatar/[uid]">) {
@@ -84,22 +81,20 @@ export async function GET(_request: Request, context: RouteContext<"/api/avatar/
   const user = await getUser(uid);
   if (!user?.photoPath) return reply(404, { ok: false, message: "No photo." });
 
-  const object = bucket().file(user.photoPath);
-  const [exists] = await object.exists();
-  if (!exists) return reply(404, { ok: false, message: "No photo." });
-  const [metadata] = await object.getMetadata();
-  const declared = String(metadata.contentType ?? "");
-  // Only ever serve the image types we accept, whatever the stored metadata says.
-  const contentType = Object.hasOwn(TYPES, declared) ? declared : "application/octet-stream";
+  const size = await fileSize(user.photoPath);
+  if (size === null) return reply(404, { ok: false, message: "No photo." });
+  // The type comes from the extension the server gave the file when it checked its content.
+  const extension = user.photoPath.split(".").pop() ?? "";
+  const contentType = (Object.entries(TYPES).find(([, ext]) => ext === extension)?.[0] as ImageType | undefined) ?? "application/octet-stream";
 
-  const body = Readable.toWeb(object.createReadStream()) as ReadableStream<Uint8Array>;
+  const body = Readable.toWeb(openFile(user.photoPath)) as ReadableStream<Uint8Array>;
   const headers: Record<string, string> = {
     "content-type": contentType,
     "cache-control": "private, max-age=3600",
     "x-content-type-options": "nosniff",
     "content-security-policy": "default-src 'none'; sandbox",
   };
-  if (metadata.size) headers["content-length"] = String(metadata.size);
+  headers["content-length"] = String(size);
   return new Response(body, { headers });
 }
 
@@ -139,9 +134,7 @@ export async function POST(request: Request, context: RouteContext<"/api/avatar/
 
   const photoPath = `profiles/${uid}/photo-${Date.now()}.${TYPES[type]}`;
   try {
-    await bucket()
-      .file(photoPath)
-      .save(data, { resumable: false, contentType: type, metadata: { metadata: { uploadedBy: viewer.uid } } });
+    await saveFile(photoPath, data);
     await updateProfile(uid, { photoPath, photoUpdatedAt: nowISO() });
   } catch (error) {
     console.error(error);

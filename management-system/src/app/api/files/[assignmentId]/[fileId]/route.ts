@@ -1,8 +1,8 @@
 import { Readable } from "node:stream";
 import { NextResponse } from "next/server";
 import { viewerOrNull } from "@/lib/auth/session";
-import { getFileFor } from "@/lib/data/assignments";
-import { bucket } from "@/lib/firebase/admin";
+import { getFileFor, openAssignmentFile } from "@/lib/data/assignments";
+import { fileSize } from "@/lib/storage";
 
 /*
  * GET /api/files/[assignmentId]/[fileId]: downloads a file. getFileFor only
@@ -29,15 +29,14 @@ export async function GET(_request: Request, context: RouteContext<"/api/files/[
   const file = await getFileFor(viewer, assignmentId, fileId);
   if (!file) return notFound();
 
-  const object = bucket().file(file.storagePath);
-  const [exists] = await object.exists();
-  if (!exists) return notFound("That file is missing from storage. Ask the person who uploaded it to upload it again.");
+  const size = await fileSize(file.storagePath);
+  if (size === null) return notFound("That file is missing from storage. Ask the person who uploaded it to upload it again.");
 
-  const body = Readable.toWeb(object.createReadStream()) as ReadableStream<Uint8Array>;
+  const body = Readable.toWeb(openAssignmentFile(file)) as ReadableStream<Uint8Array>;
   return new Response(body, {
     headers: {
       "content-type": file.contentType || "application/octet-stream",
-      "content-length": String(file.size),
+      "content-length": String(size),
       "content-disposition": contentDisposition(file.name),
       "cache-control": "private, no-store",
       "x-content-type-options": "nosniff",

@@ -11,7 +11,7 @@ import { getUser, touchLastSeen } from "@/lib/data/users";
 import { deviceAllows, getDevice } from "@/lib/data/devices";
 import { touchAttendance } from "@/lib/data/attendance";
 import { clientIpFrom } from "@/lib/request";
-import { isFirebaseConfigured } from "@/lib/env";
+import { hasSigningKey, isDatabaseConfigured } from "@/lib/env";
 import { organisation, type AccessDenial } from "@/lib/constants";
 import type { AccessSettings, Viewer } from "@/lib/types";
 
@@ -56,7 +56,7 @@ export const resolveViewer = cache(async (): Promise<ViewerResult> => {
   // Read the request first, so every page that checks the session is always
   // rendered per request and never pre-built at build time.
   const jar = await cookies();
-  if (!isFirebaseConfigured()) return { viewer: null, reason: "not-configured" };
+  if (!isDatabaseConfigured() || !hasSigningKey()) return { viewer: null, reason: "not-configured" };
   const claims = await verifySessionToken(jar.get(SESSION_COOKIE)?.value);
   if (!claims) return { viewer: null, reason: null };
 

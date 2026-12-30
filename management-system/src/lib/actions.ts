@@ -3,11 +3,9 @@ import { unstable_rethrow } from "next/navigation";
 import { NotAllowedError, NotFoundError } from "@/lib/data/core";
 import type { ActionResult } from "@/lib/types";
 
-const FIREBASE_MESSAGES: Record<string, string> = {
-  "auth/email-already-exists": "Another account already uses that email address.",
-  "auth/invalid-email": "Enter a valid email address.",
-  "auth/invalid-password": "Use a password of at least 10 characters.",
-  "auth/user-not-found": "That account no longer exists.",
+const ERROR_MESSAGES: Record<string, string> = {
+  "email-already-exists": "Another account already uses that email address.",
+  ER_DUP_ENTRY: "That record already exists.",
 };
 
 /**
@@ -18,7 +16,7 @@ export function actionError(error: unknown): ActionResult<never> {
   unstable_rethrow(error);
   if (error instanceof NotAllowedError || error instanceof NotFoundError) return { ok: false, message: error.message };
   const code = (error as { code?: string; errorInfo?: { code?: string } })?.errorInfo?.code ?? (error as { code?: string })?.code;
-  if (code && FIREBASE_MESSAGES[code]) return { ok: false, message: FIREBASE_MESSAGES[code] };
+  if (code && Object.hasOwn(ERROR_MESSAGES, code)) return { ok: false, message: ERROR_MESSAGES[code]! };
   console.error(error);
   return { ok: false, message: "Something went wrong. Please try again." };
 }

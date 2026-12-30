@@ -4,11 +4,10 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { signOut } from "@/lib/auth/sign-in";
-import { setPassword, updateProfile } from "@/lib/data/users";
+import { setPassword, updateProfile, verifyCredentials } from "@/lib/data/users";
 import { endAllSessionsFor } from "@/lib/data/sessions";
 import { logActivity } from "@/lib/data/activity";
 import { consumeRateLimit } from "@/lib/data/rate-limit";
-import { verifyPassword } from "@/lib/firebase/password-auth";
 import { actionError } from "@/lib/actions";
 import { changePasswordSchema, parseForm, selfProfileSchema } from "@/lib/validation";
 import type { ActionResult } from "@/lib/types";
@@ -63,13 +62,9 @@ export async function changePasswordAction(_state: State, formData: FormData): P
     if (!(await consumeRateLimit(`password-change:${viewer.uid}`, ATTEMPTS))) {
       return { ok: false, message: "Too many attempts. Wait 15 minutes, then try again." };
     }
-    const check = await verifyPassword(viewer.email, currentPassword);
-    if (!check.ok || check.uid !== viewer.uid) {
-      if (check.ok || check.reason === "bad-credentials") {
-        return { ok: false, message: "Your current password is not correct.", fieldErrors: { currentPassword: ["That is not your current password."] } };
-      }
-      if (check.reason === "rate-limited") return { ok: false, message: "Too many attempts. Wait a few minutes, then try again." };
-      return { ok: false, message: "Your password could not be checked right now. Please try again shortly." };
+    const uid = await verifyCredentials(viewer.email, currentPassword);
+    if (uid !== viewer.uid) {
+      return { ok: false, message: "Your current password is not correct.", fieldErrors: { currentPassword: ["That is not your current password."] } };
     }
     await setPassword(viewer.uid, newPassword);
     await logActivity(viewer, { action: "user.password-changed", entityType: "user", entityId: viewer.uid, summary: "Changed their password" });

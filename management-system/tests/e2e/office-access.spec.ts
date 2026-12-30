@@ -5,8 +5,9 @@ import {
   HOME_IP,
   MUTALE,
   OFFICE_IP,
-  admin,
   computer,
+  docs,
+  patchDoc,
   expectRefused,
   expectSignedIn,
   resetDevicesAndLimits,
@@ -60,10 +61,11 @@ test("locks each employee to the first office computer they sign in on", async (
   await expectSignedIn(await signIn(laptop, ADMIN));
 
   // The device was recorded with its details.
-  const devices = await admin().db.collection("devices").where("assignedUids", "array-contains", await uidOf(CHANDA)).get();
-  expect(devices.size).toBe(1);
-  expect(devices.docs[0]!.data().status).toBe("approved");
-  expect(devices.docs[0]!.data().details.browser).toBeTruthy();
+  const chanda = await uidOf(CHANDA);
+  const devices = (await docs("devices")).filter((device) => (device.assignedUids as string[]).includes(chanda));
+  expect(devices).toHaveLength(1);
+  expect(devices[0]!.status).toBe("approved");
+  expect((devices[0]!.details as { browser: string }).browser).toBeTruthy();
 
   await Promise.all([pc1.close(), pc2.close(), pc1b.close(), laptop.close()]);
 });
@@ -73,13 +75,13 @@ test("only approved computers in registered mode, with a request sent to the adm
   const pc = await computer(browser);
   await expectRefused(await signIn(pc, MUTALE), /not registered for your account/i);
 
-  const pending = await admin().db.collection("devices").where("status", "==", "pending").get();
-  expect(pending.size).toBe(1);
-  const notes = await admin().db.collection("notifications").where("uid", "==", await uidOf(ADMIN)).get();
-  expect(notes.docs.some((doc) => /new computer/i.test(doc.data().title))).toBe(true);
+  const pending = (await docs("devices")).filter((device) => device.status === "pending");
+  expect(pending).toHaveLength(1);
+  const notes = await docs("notifications", { column: "uid", value: await uidOf(ADMIN) });
+  expect(notes.some((note) => /new computer/i.test(String(note.title)))).toBe(true);
 
   // Once the administrator approves it, the same computer works.
-  await pending.docs[0]!.ref.update({ status: "approved", assignedUids: [], label: "Office PC 2" });
+  await patchDoc("devices", pending[0]!.id, { status: "approved", assignedUids: [], label: "Office PC 2" });
   await expectSignedIn(await signIn(pc, MUTALE));
   await pc.close();
 });
@@ -114,15 +116,12 @@ test("office hours rule", async ({ browser }) => {
 
 test("suspended accounts cannot sign in, and say nothing about the account", async ({ browser }) => {
   await setAccess({ enforce: false });
-  const { auth, db } = admin();
   const uid = await uidOf(MUTALE);
-  await auth.updateUser(uid, { disabled: true });
-  await db.collection("users").doc(uid).update({ status: "suspended" });
+  await patchDoc("users", uid, { status: "suspended" });
   const pc = await computer(browser);
-  // A disabled login answers like a wrong password, so outsiders cannot tell
-  // which email addresses belong to suspended staff.
-  await expectRefused(await signIn(pc, MUTALE), /email address or password is not correct/i);
-  await auth.updateUser(uid, { disabled: false });
-  await db.collection("users").doc(uid).update({ status: "active" });
+  // A wrong password says nothing about the account; only the right one learns of the suspension.
+  await expectRefused(await signIn(pc, MUTALE, "Wrong-password-123"), /email address or password is not correct/i);
+  await expectRefused(await signIn(pc, MUTALE), /suspended/i);
+  await patchDoc("users", uid, { status: "active" });
   await pc.close();
 });

@@ -9,18 +9,17 @@ import {
   verifyDeviceToken,
   verifySessionToken,
 } from "@/lib/auth/tokens";
-import { verifyPassword } from "@/lib/firebase/password-auth";
 import { ipAllowed, withinGeofence, withinOfficeHours } from "@/lib/access/policy";
 import { getAccessSettings } from "@/lib/data/settings";
 import { clearRateLimit, consumeRateLimit } from "@/lib/data/rate-limit";
-import { getUser, recordLogin } from "@/lib/data/users";
+import { getUser, recordLogin, verifyCredentials } from "@/lib/data/users";
 import { bindDeviceOnFirstSignIn, deviceAllows, getDevice, recordDeviceSeen } from "@/lib/data/devices";
 import { createSessionRecord, endSessionRecord, recordLoginEvent } from "@/lib/data/sessions";
 import { recordSignIn, recordSignOut } from "@/lib/data/attendance";
 import { notifyAdmins } from "@/lib/data/notifications";
 import { logActivity } from "@/lib/data/activity";
 import { clientIpFrom, describeUserAgent } from "@/lib/request";
-import { isFirebaseConfigured, isProduction } from "@/lib/env";
+import { hasSigningKey, isDatabaseConfigured, isProduction } from "@/lib/env";
 import { newId } from "@/lib/ids";
 import { organisation, type AccessDenial, type Role } from "@/lib/constants";
 import type { AccessSettings, DeviceDetails } from "@/lib/types";
@@ -137,7 +136,7 @@ async function requestApproval(firstRequest: boolean, input: { uid: string; name
 }
 
 export async function signIn(input: SignInInput): Promise<SignInResult> {
-  if (!isFirebaseConfigured()) return { ok: false, reason: "not-configured" };
+  if (!isDatabaseConfigured() || !hasSigningKey()) return { ok: false, reason: "not-configured" };
   const h = await headers();
   const ip = clientIpFrom(h);
   const ua = h.get("user-agent") ?? "";
@@ -159,15 +158,15 @@ export async function signIn(input: SignInInput): Promise<SignInResult> {
     return { ok: false, reason: "rate-limited" };
   }
 
-  const check = await verifyPassword(email, input.password);
-  if (!check.ok) {
-    await recordLoginEvent({ ...event, uid: null, name: "", success: false, reason: check.reason });
-    return { ok: false, reason: check.reason };
+  const uid = await verifyCredentials(email, input.password);
+  if (!uid) {
+    await recordLoginEvent({ ...event, uid: null, name: "", success: false, reason: "bad-credentials" });
+    return { ok: false, reason: "bad-credentials" };
   }
 
-  const user = await getUser(check.uid);
+  const user = await getUser(uid);
   if (!user) {
-    await recordLoginEvent({ ...event, uid: check.uid, name: "", success: false, reason: "no-profile" });
+    await recordLoginEvent({ ...event, uid, name: "", success: false, reason: "no-profile" });
     return { ok: false, reason: "no-profile" };
   }
   if (user.status !== "active") {

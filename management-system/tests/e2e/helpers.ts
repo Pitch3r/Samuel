@@ -1,7 +1,5 @@
 import { expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { getApps, initializeApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
-import { getFirestore } from "firebase-admin/firestore";
+import mysql, { type Pool, type RowDataPacket } from "mysql2/promise";
 
 export const PASSWORD = "Prime2026!demo";
 export const ADMIN = "admin@primeresearch.test";
@@ -11,12 +9,36 @@ export const MUTALE = "mutale@primeresearch.test";
 export const OFFICE_IP = "41.72.100.10";
 export const HOME_IP = "102.145.33.7";
 
-process.env.FIRESTORE_EMULATOR_HOST ??= "127.0.0.1:8080";
-process.env.FIREBASE_AUTH_EMULATOR_HOST ??= "127.0.0.1:9099";
+/** The test database (seeded by global-setup.ts). */
+export const TEST_DATABASE_URL = process.env.E2E_DATABASE_URL ?? "mysql://prms:prms-local-password@127.0.0.1:3306/prms_test";
 
-export function admin() {
-  if (!getApps().length) initializeApp({ projectId: "demo-primeresearch" });
-  return { db: getFirestore(), auth: getAuth() };
+let pool: Pool | undefined;
+function db() {
+  pool ??= mysql.createPool({ uri: TEST_DATABASE_URL, connectionLimit: 2, charset: "utf8mb4" });
+  return pool;
+}
+
+type Doc = Record<string, unknown> & { id: string };
+
+/** Documents of a table, optionally filtered on one indexed column. */
+export async function docs(table: string, where?: { column: string; value: string | number }): Promise<Doc[]> {
+  const sql = where ? `SELECT id, doc FROM \`${table}\` WHERE \`${where.column}\` = ?` : `SELECT id, doc FROM \`${table}\``;
+  const [rows] = await db().query<RowDataPacket[]>(sql, where ? [where.value] : []);
+  return rows.map((row) => ({ ...JSON.parse(String(row.doc)), id: String(row.id) }));
+}
+
+export async function doc(table: string, id: string) {
+  return (await docs(table)).find((item) => item.id === id) ?? null;
+}
+
+/** Merges fields into a stored document (tests only; the app keeps indexed columns in step itself). */
+export async function patchDoc(table: string, id: string, patch: Record<string, unknown>, columns: Record<string, unknown> = {}) {
+  const current = await doc(table, id);
+  if (!current) throw new Error(`${table}/${id} not found`);
+  const { id: _id, ...rest } = { ...current, ...patch };
+  void _id;
+  const sets = ["doc = ?", ...Object.keys(columns).map((name) => `\`${name}\` = ?`)];
+  await db().query(`UPDATE \`${table}\` SET ${sets.join(", ")} WHERE id = ?`, [JSON.stringify(rest), ...Object.values(columns), id]);
 }
 
 type AccessPatch = {
@@ -29,33 +51,27 @@ type AccessPatch = {
 
 /** Replaces the office access policy. The app caches it for up to 10 seconds per server. */
 export async function setAccess(patch: AccessPatch) {
-  const { db } = admin();
-  await db
-    .collection("settings")
-    .doc("access")
-    .set({
-      enforce: true,
-      device: { enabled: false, mode: "first-sign-in", maxPerEmployee: 1 },
-      network: { enabled: false, allowed: [] },
-      hours: { enabled: false, days: [1, 2, 3, 4, 5], start: "07:00", end: "19:00" },
-      location: { enabled: false, latitude: null, longitude: null, radiusMeters: 150 },
-      sessionHours: 10,
-      ...patch,
-    });
-  // Let the per-instance settings cache expire.
+  const value = {
+    enforce: true,
+    device: { enabled: false, mode: "first-sign-in", maxPerEmployee: 1 },
+    network: { enabled: false, allowed: [] },
+    hours: { enabled: false, days: [1, 2, 3, 4, 5], start: "07:00", end: "19:00" },
+    location: { enabled: false, latitude: null, longitude: null, radiusMeters: 150 },
+    sessionHours: 10,
+    ...patch,
+  };
+  await db().query("INSERT INTO settings (id, doc) VALUES ('access', ?) ON DUPLICATE KEY UPDATE doc = VALUES(doc)", [JSON.stringify(value)]);
   await new Promise((resolve) => setTimeout(resolve, 10_500));
 }
 
 export async function resetDevicesAndLimits() {
-  const { db } = admin();
-  for (const name of ["devices", "rateLimits", "sessions"]) {
-    const snap = await db.collection(name).get();
-    await Promise.all(snap.docs.map((doc) => doc.ref.delete()));
-  }
+  for (const table of ["devices", "rate_limits", "sessions"]) await db().query(`DELETE FROM \`${table}\``);
 }
 
 export async function uidOf(email: string) {
-  return (await admin().auth.getUserByEmail(email)).uid;
+  const [rows] = await db().query<RowDataPacket[]>("SELECT id FROM users WHERE email = ?", [email]);
+  if (!rows[0]) throw new Error(`No user ${email}`);
+  return String(rows[0].id);
 }
 
 /** A fresh browser profile, like a separate computer, seen from the given IP address. */

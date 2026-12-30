@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, CHANDA, admin, computer, resetDevicesAndLimits, setAccess, signIn } from "./helpers";
+import { ADMIN, CHANDA, computer, doc, resetDevicesAndLimits, setAccess, signIn } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -68,7 +68,7 @@ test("an assignment goes from brief to approved work", async ({ browser }) => {
 
   const id = url.split("/").pop()!;
   await expect
-    .poll(async () => (await admin().db.collection("assignments").doc(id).get()).data())
+    .poll(async () => doc("assignments", id))
     .toMatchObject({ status: "completed", progress: 100, qualityRating: 4 });
 
   // Employees cannot change closed work.

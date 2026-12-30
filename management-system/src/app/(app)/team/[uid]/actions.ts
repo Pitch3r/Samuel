@@ -9,7 +9,7 @@ import { endAllSessionsFor } from "@/lib/data/sessions";
 import { unbindEmployee } from "@/lib/data/devices";
 import { notify } from "@/lib/data/notifications";
 import { logActivity } from "@/lib/data/activity";
-import { bucket } from "@/lib/firebase/admin";
+import { removeFolder } from "@/lib/storage";
 import { actionError } from "@/lib/actions";
 import { USER_STATUSES } from "@/lib/constants";
 import { adminSetPasswordSchema, emailField, parseForm, staffProfileSchema } from "@/lib/validation";
@@ -213,9 +213,7 @@ export async function deleteAccountAction(_state: State, formData: FormData): Pr
         href: `/assignments/${orphaned[0]!.id}`,
       });
     }
-    await bucket()
-      .deleteFiles({ prefix: `profiles/${uid}/` })
-      .catch((error: unknown) => console.error("Could not delete profile photos", error));
+    await removeFolder(`profiles/${uid}`).catch((error: unknown) => console.error("Could not delete profile photos", error));
     await logActivity(viewer, {
       action: "user.deleted",
       entityType: "user",

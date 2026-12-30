@@ -1,56 +1,54 @@
 import "server-only";
+import path from "node:path";
 
 /**
- * Server configuration, read from environment variables. On Firebase App Hosting
- * the project, bucket and web API key are provided automatically through
- * FIREBASE_CONFIG and FIREBASE_WEBAPP_CONFIG; elsewhere set them explicitly.
+ * Server configuration, read from environment variables. On Hostinger these
+ * are set under the website's Node.js settings (see README, section 3).
  */
-
-type FirebaseConfig = { projectId?: string; storageBucket?: string; apiKey?: string };
-
-function parseJson(value: string | undefined): FirebaseConfig {
-  if (!value) return {};
-  try {
-    return JSON.parse(value) as FirebaseConfig;
-  } catch {
-    return {};
-  }
-}
-
-const appHosting = parseJson(process.env.FIREBASE_CONFIG);
-const webApp = parseJson(process.env.FIREBASE_WEBAPP_CONFIG);
 
 export const isProduction = process.env.NODE_ENV === "production";
 
-export const usingEmulators = Boolean(process.env.FIRESTORE_EMULATOR_HOST || process.env.FIREBASE_AUTH_EMULATOR_HOST);
-
-export function firebaseProjectId() {
-  return (
-    process.env.FIREBASE_PROJECT_ID ||
-    process.env.GCLOUD_PROJECT ||
-    process.env.GOOGLE_CLOUD_PROJECT ||
-    appHosting.projectId ||
-    webApp.projectId ||
-    (usingEmulators ? "demo-primeresearch" : undefined)
-  );
+/** MySQL or MariaDB connection, e.g. mysql://user:password@127.0.0.1:3306/database */
+export function databaseUrl() {
+  const url = process.env.DATABASE_URL?.trim();
+  if (url) return url;
+  const { DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, DB_PORT } = process.env;
+  if (DB_HOST && DB_USER && DB_NAME) {
+    const password = DB_PASSWORD ? `:${encodeURIComponent(DB_PASSWORD)}` : "";
+    return `mysql://${encodeURIComponent(DB_USER)}${password}@${DB_HOST}:${DB_PORT || 3306}/${DB_NAME}`;
+  }
+  return undefined;
 }
 
-export function storageBucketName() {
-  const projectId = firebaseProjectId();
-  return (
-    process.env.FIREBASE_STORAGE_BUCKET ||
-    appHosting.storageBucket ||
-    webApp.storageBucket ||
-    (projectId ? `${projectId}.firebasestorage.app` : undefined)
-  );
+/** Host and database name for display (never the password). */
+export function databaseSummary() {
+  const url = databaseUrl();
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    return { host: parsed.hostname, database: parsed.pathname.replace(/^\//, "") };
+  } catch {
+    return null;
+  }
 }
 
-export function firebaseWebApiKey() {
-  return process.env.FIREBASE_API_KEY || process.env.NEXT_PUBLIC_FIREBASE_API_KEY || webApp.apiKey || (usingEmulators ? "emulator-api-key" : undefined);
+export function isDatabaseConfigured() {
+  return Boolean(databaseUrl());
 }
 
-export function isFirebaseConfigured() {
-  return Boolean(firebaseProjectId() && firebaseWebApiKey());
+/**
+ * Folder for uploaded files (assignment files and profile photos). On Hostinger
+ * it must be outside the app's folder, which every deployment replaces.
+ */
+export function storageDir() {
+  const dir = process.env.STORAGE_DIR?.trim();
+  if (dir) return path.resolve(dir);
+  return path.resolve(process.cwd(), "storage");
+}
+
+/** True when uploads would be kept inside the app folder in production, where a deployment deletes them. */
+export function storageAtRisk() {
+  return isProduction && !process.env.STORAGE_DIR?.trim();
 }
 
 const DEV_SECRET = "development-only-secret-for-the-management-system-do-not-use";
@@ -63,15 +61,18 @@ export function signingKey(): Uint8Array {
   throw new Error("SESSION_SECRET must be set to a random value of at least 32 characters.");
 }
 
+export function hasSigningKey() {
+  return (process.env.SESSION_SECRET?.trim().length ?? 0) >= 32 || !isProduction;
+}
+
 /**
  * How to find the visitor's IP address behind the hosting platform's proxy.
- *  - "auto" (default): Firebase App Hosting's x-fah-client-ip or Vercel's
- *    x-real-ip, only when running on that platform; otherwise "unknown".
- *  - "x-forwarded-for:N" uses the Nth address from the right (1 = the last one),
- *    for a reverse proxy you run (nginx, Caddy) that appends the client address.
+ *  - "x-forwarded-for:N" (default "x-forwarded-for:1"): the Nth address from the right.
+ *    Hostinger appends the visitor's address last, so 1 is right there.
+ *  - "auto": Vercel's x-real-ip when running on Vercel, otherwise as x-forwarded-for:1.
  *  - Any other value is read as a header name, for example "cf-connecting-ip".
  * The administrator's Office access page shows what was detected. See README.
  */
 export function clientIpSource() {
-  return (process.env.CLIENT_IP_SOURCE || "auto").trim().toLowerCase();
+  return (process.env.CLIENT_IP_SOURCE || "x-forwarded-for:1").trim().toLowerCase();
 }

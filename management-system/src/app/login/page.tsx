@@ -9,7 +9,7 @@ import { resolveViewer } from "@/lib/auth/session";
 import { getAccessSettings } from "@/lib/data/settings";
 import { getDevice } from "@/lib/data/devices";
 import { currentDeviceId } from "@/lib/auth/sign-in";
-import { isFirebaseConfigured } from "@/lib/env";
+import { hasSigningKey, isDatabaseConfigured } from "@/lib/env";
 import { ACCESS_DENIALS, organisation, type AccessDenial } from "@/lib/constants";
 import { safeNextPath } from "@/lib/utils";
 
@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
   const reason = typeof params.reason === "string" && Object.hasOwn(ACCESS_DENIALS, params.reason) ? (params.reason as AccessDenial) : null;
   const next = typeof params.next === "string" ? safeNextPath(params.next) : undefined;
-  const configured = isFirebaseConfigured();
+  const configured = isDatabaseConfigured() && hasSigningKey();
 
   if (configured) {
     const current = await resolveViewer();
@@ -85,8 +85,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             {configured ? (
               <LoginForm next={next} needLocation={needLocation} notice={notice} />
             ) : (
-              <Callout tone="warning" title="Firebase is not connected yet">
-                Add the Firebase settings described in the README (section 2), then restart the system.
+              <Callout tone="warning" title="The database is not connected yet">
+                Add DATABASE_URL and SESSION_SECRET as described in the README (section 3), then restart the system.
               </Callout>
             )}
           </div>

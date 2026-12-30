@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const isProduction = process.env.NODE_ENV === "production";
@@ -18,10 +19,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   reactStrictMode: true,
-  // This app lives inside the website repository; keep tracing and Turbopack scoped to it.
-  outputFileTracingRoot: import.meta.dirname,
-  turbopack: { root: import.meta.dirname },
-  serverExternalPackages: ["firebase-admin"],
+  // This app lives inside the website repository; keep tracing scoped to its own folder.
+  // (Hostinger builds with webpack: see the "build" script. Never import this file elsewhere:
+  // Hostinger swaps it for a wrapper of its own during the build.)
+  outputFileTracingRoot: path.resolve(),
+  turbopack: { root: path.resolve() },
+  serverExternalPackages: ["mysql2"],
   experimental: {
     serverActions: { bodySizeLimit: "2mb" },
   },

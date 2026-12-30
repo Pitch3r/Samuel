@@ -306,7 +306,7 @@ export const ACCESS_DENIALS = {
   expired: "Your session has ended. Please sign in again.",
   "signed-out": "You have signed out.",
   "password-changed": "Your password has been changed. Sign in with your new password.",
-  "not-configured": "The management system is not connected to Firebase yet. See the setup guide.",
+  "not-configured": "The management system is not connected to its database yet. See the setup guide.",
   "auth-error": "Sign-in is unavailable right now. Please try again shortly.",
 } as const;
 export type AccessDenial = keyof typeof ACCESS_DENIALS;

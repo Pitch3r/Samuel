@@ -1,26 +1,26 @@
 /**
- * Fills the Firebase EMULATORS with realistic demo data: an administrator, two
+ * Fills a LOCAL database with realistic demo data: an administrator, two
  * employees, clients, assignments across both research tracks, time logs,
- * work reports and attendance. It refuses to run against a real project.
+ * work reports and attendance. It wipes the database first, so it refuses to
+ * run unless DATABASE_URL points at this computer (127.0.0.1 or localhost).
  *
- *   npm run emulators        (in one terminal)
- *   npm run seed:demo        (in another)
+ *   npm run seed:demo
  */
-import { initializeApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
-import { getFirestore } from "firebase-admin/firestore";
+import type { ResultSetHeader } from "mysql2/promise";
+import { closePool, query, saveDoc } from "../src/lib/data/db";
+import { T } from "../src/lib/data/core";
+import { createAccount, updateProfile } from "../src/lib/data/users";
+import { databaseUrl } from "../src/lib/env";
+import { newId } from "../src/lib/ids";
 import { DEFAULT_CATEGORIES, DEFAULT_TARGETS, type AssignmentStatus, type PaymentStatus, type Priority } from "../src/lib/constants";
 import type { Assignment, AttendanceRecord, Client, TimeLog, UserProfile, WorkReport } from "../src/lib/types";
 
-if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
-  console.error("Refusing to seed: FIRESTORE_EMULATOR_HOST and FIREBASE_AUTH_EMULATOR_HOST must point at the emulators.");
+const target = databaseUrl();
+const host = target ? new URL(target).hostname : "";
+if (!target || !["127.0.0.1", "localhost", "::1"].includes(host)) {
+  console.error("Refusing to seed: DATABASE_URL must point at a database on this computer (127.0.0.1 or localhost).");
   process.exit(1);
 }
-
-const projectId = process.env.FIREBASE_PROJECT_ID || "demo-primeresearch";
-initializeApp({ projectId });
-const db = getFirestore();
-const auth = getAuth();
 
 const PASSWORD = "Prime2026!demo";
 const today = new Date();
@@ -41,51 +41,48 @@ const rand = () => {
 };
 const pick = <T,>(items: readonly T[]) => items[Math.floor(rand() * items.length)]!;
 
+const TABLES = [
+  "users", "categories", "clients", "assignments", "assignment_assignees", "assignment_updates", "assignment_files", "time_logs",
+  "work_reports", "attendance", "devices", "sessions", "login_events", "settings", "notifications", "activity", "announcements",
+  "counters", "rate_limits",
+];
+
 async function wipe() {
-  const collections = ["users", "categories", "clients", "assignments", "timeLogs", "workReports", "attendance", "devices", "sessions", "loginEvents", "settings", "notifications", "activity", "announcements", "counters", "rateLimits"];
-  for (const name of collections) {
-    const snap = await db.collection(name).get();
-    for (const doc of snap.docs) await db.recursiveDelete(doc.ref);
-  }
-  const users = await auth.listUsers();
-  if (users.users.length) await auth.deleteUsers(users.users.map((user) => user.uid));
+  for (const name of TABLES) await query<ResultSetHeader>(`DELETE FROM \`${name}\``);
 }
 
 async function account(input: Partial<UserProfile> & { email: string; displayName: string; role: "admin" | "employee" }) {
-  const record = await auth.createUser({ email: input.email, password: PASSWORD, displayName: input.displayName, emailVerified: true });
-  await auth.setCustomUserClaims(record.uid, { role: input.role });
-  const now = iso(today);
-  const profile: Omit<UserProfile, "uid"> = {
+  const uid = await createAccount({
     email: input.email,
+    password: PASSWORD,
     role: input.role,
-    status: "active",
     displayName: input.displayName,
     jobTitle: input.jobTitle ?? "",
     department: input.department ?? "Research",
     staffNumber: input.staffNumber ?? "",
     phone: input.phone ?? "",
-    location: "Lusaka",
+    employmentType: input.employmentType ?? "Full time",
+    startDate: input.startDate ?? null,
+  });
+  await updateProfile(uid, {
     bio: input.bio ?? "",
     specialisations: input.specialisations ?? [],
     qualifications: input.qualifications ?? "",
-    employmentType: input.employmentType ?? "Full time",
-    startDate: input.startDate ?? null,
-    photoPath: null,
-    photoUpdatedAt: null,
-    emergencyContact: { name: "", phone: "", relationship: "" },
     targets: { ...DEFAULT_TARGETS },
-    createdAt: now,
-    updatedAt: now,
-    lastLoginAt: null,
-    lastSeenAt: null,
-    deletedAt: null,
-  };
-  await db.collection("users").doc(record.uid).set(profile);
-  return record.uid;
+  });
+  return uid;
+}
+
+/** Saves an assignment with its assignee lookup rows. */
+async function storeAssignment(assignment: Assignment) {
+  await saveDoc(T.assignments, assignment);
+  for (const uid of assignment.assigneeIds) {
+    await query<ResultSetHeader>("INSERT IGNORE INTO assignment_assignees (assignment_id, uid) VALUES (?, ?)", [assignment.id, uid]);
+  }
 }
 
 async function main() {
-  console.log("Clearing emulator data");
+  console.log("Clearing the local database");
   await wipe();
 
   const admin = await account({
@@ -121,11 +118,9 @@ async function main() {
     startDate: day(-300),
   });
 
-  const batch = db.batch();
-  DEFAULT_CATEGORIES.forEach(({ id, ...category }, index) =>
-    batch.set(db.collection("categories").doc(id), { ...category, active: true, order: index, createdAt: iso(today) }),
-  );
-  await batch.commit();
+  for (const [index, category] of DEFAULT_CATEGORIES.entries()) {
+    await saveDoc(T.categories, { ...category, active: true, order: index, createdAt: iso(today) });
+  }
 
   const clients: Omit<Client, "id">[] = [
     { name: "Zambezi Beverages Ltd", type: "Business or brand", sector: "Consumer goods and retail", contactName: "Natasha Phiri", email: "insights@zambezibev.test", phone: "+260 211 000 111", institution: "", address: "Lusaka", notes: "Quarterly brand tracker client.", createdAt: at(-170), updatedAt: at(-170), createdBy: admin },
@@ -137,7 +132,11 @@ async function main() {
     { name: "Peter Mwansa", type: "Student or researcher", sector: "Health and public health", contactName: "Peter Mwansa", email: "peter@student.test", phone: "", institution: "Levy Mwanawasa Medical University", address: "", notes: "Doctoral candidate.", createdAt: at(-60), updatedAt: at(-60), createdBy: admin },
   ];
   const clientIds: string[] = [];
-  for (const client of clients) clientIds.push((await db.collection("clients").add(client)).id);
+  for (const client of clients) {
+    const id = newId(12);
+    await saveDoc(T.clients, { ...client, id });
+    clientIds.push(id);
+  }
 
   type Spec = {
     title: string;
@@ -225,14 +224,17 @@ async function main() {
       createdAt,
       updatedAt: at(-1),
     };
-    const ref2 = await db.collection("assignments").add(doc);
-    await ref2.collection("updates").add({ assignmentId: ref2.id, authorId: admin, authorName: "Primeresearch Admin", kind: "system", text: `Created ${ref} and assigned it.`, progress: null, fromStatus: null, toStatus: null, createdAt });
+    const ref2 = { id: newId(14) };
+    await storeAssignment({ ...doc, id: ref2.id });
+    await saveDoc(T.updates, { id: newId(12), assignmentId: ref2.id, authorId: admin, authorName: "Primeresearch Admin", kind: "system", text: `Created ${ref} and assigned it.`, progress: null, fromStatus: null, toStatus: null, createdAt });
     if (spec.status === "revision") {
-      await ref2.collection("updates").add({ assignmentId: ref2.id, authorId: admin, authorName: "Primeresearch Admin", kind: "review", text: "Returned for revision. Please add the regional breakdown tables and tighten the executive summary.", progress: null, fromStatus: "under_review", toStatus: "revision", createdAt: at(-1, 11) });
+      await saveDoc(T.updates, { id: newId(12), assignmentId: ref2.id, authorId: admin, authorName: "Primeresearch Admin", kind: "review", text: "Returned for revision. Please add the regional breakdown tables and tighten the executive summary.", progress: null, fromStatus: "under_review", toStatus: "revision", createdAt: at(-1, 11) });
     }
     assignmentIds.push({ id: ref2.id, spec, ref, title: spec.title });
   }
-  await db.collection("counters").doc("assignments").set({ year: today.getUTCFullYear(), seq });
+  await query<ResultSetHeader>("INSERT INTO counters (id, doc) VALUES ('assignments', ?) ON DUPLICATE KEY UPDATE doc = VALUES(doc)", [
+    JSON.stringify({ year: Number(day(0).slice(0, 4)), seq }),
+  ]);
 
   // Time logs, attendance and weekly reports for the last 60 days.
   const employees = [
@@ -260,22 +262,26 @@ async function main() {
         deviceLabel: employee.uid === chanda ? "Office PC 1" : "Office PC 2",
         ip: "41.72.100.10",
       };
-      await db.collection("attendance").doc(`${employee.uid}_${date}`).set(record);
+      await saveDoc(T.attendance, { ...record, id: `${employee.uid}_${date}` });
       let remaining = 6 + Math.round(rand() * 2 * 4) / 4;
       for (const a of open.slice(0, 2)) {
         const hours = Math.min(remaining, Math.round((2 + rand() * 4) * 4) / 4);
         if (hours <= 0) break;
         remaining -= hours;
         const log: Omit<TimeLog, "id"> = { uid: employee.uid, assignmentId: a.id, assignmentTitle: a.title, assignmentRef: a.ref, date, hours, note: pick(["Analysis", "Drafting", "Data cleaning", "Client call", "Fieldwork supervision", "Literature review"]), createdAt: at(offset, 17) };
-        await db.collection("timeLogs").add(log);
+        await saveDoc(T.timeLogs, { ...log, id: newId(12) });
         hoursByAssignment.set(a.id, (hoursByAssignment.get(a.id) ?? 0) + hours);
       }
       if (remaining > 0.5) {
-        await db.collection("timeLogs").add({ uid: employee.uid, assignmentId: null, assignmentTitle: "General office work", assignmentRef: "", date, hours: Math.round(remaining * 4) / 4, note: "Team meeting and admin", createdAt: at(offset, 17) });
+        await saveDoc(T.timeLogs, { id: newId(12), uid: employee.uid, assignmentId: null, assignmentTitle: "General office work", assignmentRef: "", date, hours: Math.round(remaining * 4) / 4, note: "Team meeting and admin", createdAt: at(offset, 17) });
       }
     }
   }
-  for (const [id, hours] of hoursByAssignment) await db.collection("assignments").doc(id).update({ loggedHours: Math.round(hours * 100) / 100 });
+  for (const [id, hours] of hoursByAssignment) {
+    const rows = await query("SELECT doc FROM assignments WHERE id = ?", [id]);
+    const current = JSON.parse(String(rows[0]!.doc)) as Omit<Assignment, "id">;
+    await storeAssignment({ ...current, id, loggedHours: Math.round(hours * 100) / 100 });
+  }
 
   for (const employee of employees) {
     for (let week = 8; week >= 1; week--) {
@@ -303,11 +309,12 @@ async function main() {
         createdAt: at(-week * 7 + 4, 16),
         updatedAt: at(-week * 7 + 4, 16),
       };
-      await db.collection("workReports").add(report);
+      await saveDoc(T.workReports, { ...report, id: newId(12) });
     }
   }
 
-  await db.collection("announcements").add({
+  await saveDoc(T.announcements, {
+    id: newId(12),
     title: "Welcome to the Primeresearch Management System",
     body: "Log your hours every day, keep assignment progress current and submit your weekly report each Friday.",
     pinned: true,
@@ -324,7 +331,10 @@ async function main() {
 }
 
 main().then(
-  () => process.exit(0),
+  async () => {
+    await closePool();
+    process.exit(0);
+  },
   (error) => {
     console.error(error);
     process.exit(1);

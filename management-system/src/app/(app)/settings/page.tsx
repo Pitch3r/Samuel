@@ -9,7 +9,7 @@ import { listActivity } from "@/lib/data/activity";
 import { listUsers } from "@/lib/data/users";
 import { listAllAssignments } from "@/lib/data/assignments";
 import { listClients } from "@/lib/data/clients";
-import { firebaseProjectId, usingEmulators, clientIpSource } from "@/lib/env";
+import { clientIpSource, databaseSummary, storageAtRisk, storageDir } from "@/lib/env";
 import { isOpenStatus, organisation, TRACKS, TRACK_LABELS } from "@/lib/constants";
 import { formatNumber, formatRelative, todayISO } from "@/lib/format";
 import { plural } from "@/lib/utils";
@@ -45,7 +45,8 @@ export default async function SettingsPage() {
   const employees = users.filter((user) => user.role === "employee");
   const admins = users.length - employees.length;
   const openWork = assignments.filter((assignment) => isOpenStatus(assignment.status)).length;
-  const projectId = firebaseProjectId() ?? "Not configured";
+  const database = databaseSummary();
+  const filesAtRisk = storageAtRisk();
 
   const accessStatus = !access.enforce
     ? "Restrictions are off"
@@ -138,13 +139,13 @@ export default async function SettingsPage() {
               title="System"
               description="Where the data lives and how much of it there is."
               action={
-                usingEmulators ? (
+                filesAtRisk ? (
                   <Badge tone="warning" icon={<TriangleAlert aria-hidden="true" />}>
-                    Local emulators
+                    Set STORAGE_DIR
                   </Badge>
                 ) : (
                   <Badge tone="good" icon={<Cloud aria-hidden="true" />}>
-                    Live Firebase
+                    Connected
                   </Badge>
                 )
               }
@@ -152,10 +153,28 @@ export default async function SettingsPage() {
             <CardBody className="space-y-5">
               <DescriptionList
                 items={[
-                  { label: "Firebase project", value: <code className="font-mono text-[0.8125rem] text-navy">{projectId}</code> },
                   {
                     label: "Database",
-                    value: usingEmulators ? "Firebase emulators on this machine (test data only)" : "Cloud Firestore and Cloud Storage",
+                    value: database ? (
+                      <code className="font-mono text-[0.8125rem] text-navy">
+                        {database.database} on {database.host}
+                      </code>
+                    ) : (
+                      "Not configured"
+                    ),
+                  },
+                  {
+                    label: "File storage",
+                    value: (
+                      <span>
+                        <code className="font-mono text-[0.8125rem] break-all text-navy">{storageDir()}</code>
+                        {filesAtRisk && (
+                          <span className="mt-1 block text-warning">
+                            Inside the app folder: the next deployment would delete uploaded files. Set STORAGE_DIR to a folder outside it.
+                          </span>
+                        )}
+                      </span>
+                    ),
                   },
                   { label: "Client IP source", value: <code className="font-mono text-[0.8125rem] text-navy">{clientIpSource()}</code> },
                   { label: "Signed in as", value: `${viewer.name} (${viewer.email})` },
@@ -185,15 +204,15 @@ export default async function SettingsPage() {
                 <li className="flex gap-2.5">
                   <span className="mt-2 size-1.5 shrink-0 rounded-full bg-blue" aria-hidden="true" />
                   <span>
-                    All records, files and photos are stored in the firm&apos;s own Firebase project
-                    {usingEmulators ? "" : ` (${projectId})`}. No other organisation has access to it.
+                    All records are kept in the firm&apos;s own MySQL database on its Hostinger account, and files and photos in a private
+                    folder on the same account. No other organisation has access to them.
                   </span>
                 </li>
                 <li className="flex gap-2.5">
                   <span className="mt-2 size-1.5 shrink-0 rounded-full bg-blue" aria-hidden="true" />
                   <span>
-                    Browsers never talk to the database directly. Every read and write goes through the server after the sign-in and office checks,
-                    and the database rules refuse everything else.
+                    Browsers never talk to the database or the file folder directly. Every read and write goes through the server after the
+                    sign-in and office checks. Passwords are stored only as salted scrypt hashes.
                   </span>
                 </li>
                 <li className="flex gap-2.5">
