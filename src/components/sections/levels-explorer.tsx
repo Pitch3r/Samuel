@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { researchLevels } from "@/content/approach";
 import { cn } from "@/lib/utils";
+import { moveWithArrows } from "@/lib/keyboard";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -13,7 +14,7 @@ export function LevelsExplorer() {
 
   return (
     <div>
-      <div role="tablist" aria-label="Research at every level" className="grid grid-cols-2 gap-1 rounded-[1.4rem] border border-white/10 bg-white/[0.04] p-1.5 sm:inline-flex sm:rounded-full">
+      <div role="tablist" onKeyDown={moveWithArrows} aria-label="Research at every level" className="grid grid-cols-2 gap-1 rounded-[1.4rem] border border-white/10 bg-white/[0.04] p-1.5 sm:inline-flex sm:rounded-full">
         {researchLevels.map((item, index) => (
           <button
             key={item.key}

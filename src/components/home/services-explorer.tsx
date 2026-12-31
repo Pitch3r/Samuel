@@ -9,6 +9,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { services } from "@/content/services";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { moveWithArrows } from "@/lib/keyboard";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -27,7 +28,7 @@ export function ServicesExplorer() {
 
       {/* Desktop: interactive explorer. */}
       <div className="hidden overflow-hidden rounded-[1.75rem] border border-mist bg-white shadow-card lg:grid lg:grid-cols-[22rem_1fr] xl:grid-cols-[25rem_1fr]">
-        <div role="tablist" aria-label="Services" aria-orientation="vertical" className="border-r border-mist bg-cloud/60 p-3">
+        <div role="tablist" onKeyDown={moveWithArrows} aria-label="Services" aria-orientation="vertical" className="border-r border-mist bg-cloud/60 p-3">
           {services.map((item, index) => {
             const selected = index === active;
             return (
@@ -61,7 +62,7 @@ export function ServicesExplorer() {
                 <span
                   className={cn(
                     "relative font-display text-xs font-bold tabular-nums transition-colors",
-                    selected ? "text-blue" : "text-slate/60",
+                    selected ? "text-blue" : "text-slate",
                   )}
                 >
                   {item.number}
@@ -128,9 +129,15 @@ export function ServicesExplorer() {
                   Explore {service.shortTitle.toLowerCase()}
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
-                <Link href="/start-a-project" className="font-display text-sm font-semibold text-navy hover:text-blue">
-                  Discuss a study
-                </Link>
+                {service.deliveredBy === "pulseresearch" ? (
+                  <Link href="/pulseresearch" className="font-display text-sm font-semibold text-navy hover:text-blue">
+                    About PulseResearch
+                  </Link>
+                ) : (
+                  <Link href={`/start-a-project?service=${service.slug}`} className="font-display text-sm font-semibold text-navy hover:text-blue">
+                    Discuss a study
+                  </Link>
+                )}
               </div>
             </motion.div>
           </AnimatePresence>

@@ -30,7 +30,7 @@ export function OrganizationJsonLd() {
         telephone: site.contact.phone,
         address: {
           "@type": "PostalAddress",
-          streetAddress: site.contact.address.street,
+          streetAddress: site.contact.address.street || undefined,
           addressLocality: site.contact.address.city,
           addressCountry: "ZM",
         },
@@ -40,6 +40,13 @@ export function OrganizationJsonLd() {
           { "@type": "Place", name: "Eastern Africa" },
         ],
         knowsAbout: services.map((service) => service.title),
+        subOrganization: {
+          "@type": "Organization",
+          "@id": `${site.url}/pulseresearch#organization`,
+          name: site.group.pulse.name,
+          description: site.group.pulse.summary,
+          url: site.group.pulse.url || absoluteUrl("/pulseresearch"),
+        },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: "Research services",

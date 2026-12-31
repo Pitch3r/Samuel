@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { site } from "@/config/site";
 
 const DASHES = /[–—]/;
 
@@ -45,6 +46,60 @@ test("every page in the sitemap renders cleanly", async ({ page, request }) => {
   }
 });
 
+test.describe("before scripts run", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the calculator chart does not make the page wider than a phone", async ({ page }) => {
+    await page.goto("/tools/sample-size-calculator");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+});
+
+test.describe("on the narrowest phones", () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  // The page-wide check above misses text that spills out of a card or is cut off at the edge of the screen.
+  test("email addresses wrap inside their boxes and never split a word", async ({ page }) => {
+    for (const path of ["/", "/contact", "/start-a-project", "/pulseresearch", "/privacy", "/terms", "/newsletter/unsubscribe", "/newsletter/unsubscribed"]) {
+      await page.goto(path);
+      const { shown, broken } = await page.evaluate((emails) => {
+        const shown = Array.from(document.querySelectorAll("a, span")).filter(
+          (el) => emails.includes(el.textContent ?? "") && !el.querySelector(":not(wbr)") && el.checkVisibility(),
+        );
+        const broken = shown.filter((el) => {
+          let box = el.parentElement!;
+          while (getComputedStyle(box).display.startsWith("inline")) box = box.parentElement!;
+          const edge = box.getBoundingClientRect().right - parseFloat(getComputedStyle(box).paddingRight);
+          return Array.from(el.childNodes)
+            .filter((node) => node.nodeType === Node.TEXT_NODE)
+            .some((node) => {
+              const range = document.createRange();
+              range.selectNodeContents(node);
+              const lines = range.getClientRects();
+              return lines.length > 1 || lines[0].right > edge + 1;
+            });
+        });
+        return { shown: shown.length, broken: broken.length };
+      }, [site.contact.email, site.group.pulse.email] as string[]);
+      expect.soft(shown, `${path} shows an email address`).toBeGreaterThan(0);
+      expect.soft(broken, `${path} breaks an email address`).toBe(0);
+    }
+  });
+});
+
+test("the home page starts cleanly for visitors who prefer reduced motion", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/", { waitUntil: "load" });
+  // Clicking a stage only works once the page's scripts have started.
+  await page.getByRole("tab", { name: "Design" }).click();
+  await expect(page.getByRole("tab", { name: "Design" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("button", { name: "Pause the example" })).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test("unknown pages show the branded 404", async ({ page }) => {
   const response = await page.goto("/this-page-does-not-exist");
   expect(response?.status()).toBe(404);
@@ -73,4 +128,27 @@ test("main navigation works", async ({ page, isMobile }) => {
   }
   await expect(page).toHaveURL(/\/sectors$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("sectors that shape Zambia");
+});
+
+test("the header stays hidden while you scroll down, however slowly, and returns when you scroll up", async ({ page }) => {
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  // Scrolls a set number of pixels per frame. Small steps are how the tail of a mouse wheel or trackpad flick arrives.
+  const scrollInSteps = (step: number, frames: number) =>
+    page.evaluate(
+      async ([step, frames]) => {
+        for (let i = 0; i < frames; i++) {
+          window.scrollBy({ top: step, behavior: "instant" });
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        }
+      },
+      [step, frames] as const,
+    );
+
+  await scrollInSteps(40, 25);
+  await expect(header).toHaveClass(/-translate-y-full/);
+  await scrollInSteps(2, 30);
+  await expect(header).toHaveClass(/-translate-y-full/);
+  await scrollInSteps(-2, 10);
+  await expect(header).not.toHaveClass(/-translate-y-full/);
 });

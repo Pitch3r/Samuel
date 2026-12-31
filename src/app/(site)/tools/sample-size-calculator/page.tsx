@@ -98,12 +98,12 @@ export default async function SampleSizePage({ searchParams }: Props) {
                   level, p is the expected proportion and e is the margin of error.
                 </p>
                 <p>
-                  <strong className="text-navy">2. Finite population.</strong> If you enter a population size N, the sample is
-                  reduced to n ÷ (1 + (n − 1) ÷ N).
+                  <strong className="text-navy">2. Design effect.</strong> The base sample is multiplied by the design effect to
+                  allow for clustering.
                 </p>
                 <p>
-                  <strong className="text-navy">3. Design effect.</strong> The result is multiplied by the design effect to allow
-                  for clustering.
+                  <strong className="text-navy">3. Finite population.</strong> If you enter a population size N, the sample is
+                  then reduced to n ÷ (1 + (n − 1) ÷ N), and never exceeds N.
                 </p>
                 <p>
                   <strong className="text-navy">4. Non-response.</strong> Dividing by the response rate gives the number of people

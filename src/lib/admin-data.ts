@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, desc, eq, gte, like, or, sql, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, gte, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import type { SubmissionStatus } from "@/lib/db/schema";
 import type { SubmissionKind } from "@/lib/validation";
@@ -83,13 +83,14 @@ export async function listSubmissions({
   if (kind && (submissionKinds as string[]).includes(kind)) filters.push(eq(schema.submissions.kind, kind as SubmissionKind));
   if (status && (submissionStatuses as string[]).includes(status)) filters.push(eq(schema.submissions.status, status as SubmissionStatus));
   if (q?.trim()) {
-    const term = `%${q.trim().replace(/[%_]/g, "")}%`;
+    const term = `%${q.trim().replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+    const contains = (column: AnyColumn) => sql`${column} LIKE ${term} ESCAPE '\\'`;
     const match = or(
-      like(schema.submissions.name, term),
-      like(schema.submissions.email, term),
-      like(schema.submissions.organisation, term),
-      like(schema.submissions.reference, term),
-      like(schema.submissions.subject, term),
+      contains(schema.submissions.name),
+      contains(schema.submissions.email),
+      contains(schema.submissions.organisation),
+      contains(schema.submissions.reference),
+      contains(schema.submissions.subject),
     );
     if (match) filters.push(match);
   }
@@ -112,6 +113,8 @@ export async function listSubmissions({
 }
 
 export async function getSubmission(id: number) {
+  // A malformed address such as /admin/submissions/abc is a missing page, not a server error.
+  if (!Number.isInteger(id) || id <= 0) return undefined;
   const db = await getDb();
   return db.select().from(schema.submissions).where(eq(schema.submissions.id, id)).get();
 }
@@ -127,6 +130,7 @@ export async function listArticles() {
 }
 
 export async function getArticle(id: number) {
+  if (!Number.isInteger(id) || id <= 0) return undefined;
   const db = await getDb();
   return db.select().from(schema.articles).where(eq(schema.articles.id, id)).get();
 }

@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Mail, Phone, Trash2 } from "lucide-react";
 import { deleteSubmission } from "@/app/admin/actions";
 import { SubmissionStatusForm } from "@/components/admin/submission-status-form";
-import { ConfirmButton, Panel, StatusBadge } from "@/components/admin/ui";
+import { ConfirmButton, Panel, PulseBadge, StatusBadge } from "@/components/admin/ui";
+import { site } from "@/config/site";
 import { getSubmission, statusLabels } from "@/lib/admin-data";
 import { requireAdmin } from "@/lib/auth";
-import { describePayload, kindLabels } from "@/lib/submission-fields";
+import { describePayload, isAcademicSubmission, kindLabels } from "@/lib/submission-fields";
 import { formatDateTime } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Submission" };
@@ -27,6 +28,7 @@ export default async function SubmissionPage({ params }: Props) {
     payload = {};
   }
   const rows = describePayload(payload);
+  const academic = isAcademicSubmission(submission.kind, payload);
 
   return (
     <div className="space-y-6">
@@ -41,6 +43,12 @@ export default async function SubmissionPage({ params }: Props) {
           <h1 className="mt-1 font-display text-[1.75rem] font-bold text-navy">{submission.name}</h1>
           <p className="mt-1 text-slate">
             {kindLabels[submission.kind]} · received {formatDateTime(submission.createdAt)}
+            {academic && (
+              <>
+                {" "}
+                · <PulseBadge /> academic enquiry, for {site.group.pulse.name} to answer
+              </>
+            )}
           </p>
         </div>
         <StatusBadge status={submission.status} label={statusLabels[submission.status]} />

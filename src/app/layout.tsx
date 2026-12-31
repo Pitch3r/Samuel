@@ -20,7 +20,8 @@ const jakarta = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} | ${site.tagline.replace(/\.$/, "")}`,
+    // Says what the firm does and where, which the tagline alone does not.
+    default: `${site.name} | Research, polling and evaluation in Zambia`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
@@ -36,20 +37,16 @@ export const metadata: Metadata = {
     "research training",
     "thesis statistical analysis Zambia",
   ],
+  // Only what every page shares. A page that sets no openGraph inherits this object whole,
+  // so a title, description, URL or canonical here would leak the home page's into every page.
   openGraph: {
     type: "website",
     siteName: site.name,
     locale: site.locale,
-    title: `${site.name} | ${site.tagline.replace(/\.$/, "")}`,
-    description: site.description,
-    url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} | ${site.tagline.replace(/\.$/, "")}`,
-    description: site.description,
   },
-  alternates: { canonical: "/" },
   formatDetection: { telephone: false },
 };
 

@@ -10,6 +10,7 @@ It is a full-stack Next.js application: a fast, accessible marketing site built 
 
 - Home page with an animated "insight engine", services explorer, study finder, research-levels explorer, scroll-linked process timeline, interactive map of Zambia's ten provinces and a sample size calculator teaser
 - Eight service pages, sectors, approach (method, quality protocol, ethics and data protection), about, training catalogue, careers and field network, contact
+- The Primeresearch group: a page for PulseResearch, the group's academic company (`/pulseresearch`, also `/academic`), with academic and student enquiries routed to it from the academic service, study finder, proposal planner and contact form
 - Insights hub with search, topic filters, article pages with reading progress, contents list and share links
 - Free sample size and margin of error calculator with shareable links and a live chart
 - "Request a proposal" wizard: five steps, saves a draft on the visitor's device, pre-filled from the study finder or a service page
@@ -22,8 +23,8 @@ It is a full-stack Next.js application: a fast, accessible marketing site built 
 - Database (SQLite file by default, Turso/libSQL supported) with automatic, lock-safe migrations and seeded articles
 - Form APIs for enquiries, proposals, training, field network applications and the newsletter, all validated with the same rules in the browser and on the server
 - Spam protection: hidden honeypot field, minimum fill time and per-IP rate limiting
-- Branded email notifications to your team and acknowledgements to visitors (when SMTP is configured)
-- Health check at `/api/health`
+- Branded email notifications to your team and acknowledgements to visitors (when SMTP is configured); academic enquiries are tagged `[PulseResearch]` and go to PulseResearch's own inbox
+- Health check at `/api/health`: whether the database answers and the email settings are filled in, and how visitors' addresses are worked out behind your host's proxies
 
 **Admin dashboard** (`/admin`)
 
@@ -96,19 +97,27 @@ See `.env.example` for a ready-to-copy template.
 | Variable | Purpose |
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Public address used in links, emails, the sitemap and social cards |
-| `DATABASE_URL` | `file:./data/primeresearch.db` (default) or a `libsql://` Turso address |
+| `DATABASE_URL` | `file:./data/primeresearch.db` (default) or a `libsql://` Turso address. On Hostinger, use a full path outside the app's folder (see Deployment) |
 | `DATABASE_AUTH_TOKEN` | Turso token, if you use Turso |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Dashboard sign-in. The password must be 12 or more characters in production |
-| `SESSION_SECRET` | Random string of 32 or more characters used to sign admin sessions |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Outgoing email. For Hostinger mail: `smtp.hostinger.com`, `465`, `true` |
-| `MAIL_FROM` | Sender, for example `Primeresearch Consultants <info@primeresearch.co.zm>` |
+| `SESSION_SECRET` | Optional. Signs admin sessions and salts stored IP hashes. Leave it empty and the site makes its own, kept in a `session-secret` file beside the database. With a remote database, set a random string of 32 or more characters |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Outgoing email. For Hostinger mail: `smtp.hostinger.com`, `465`, `true`. `SMTP_PASS` can stay empty: see Mailbox password below |
+| `MAIL_FROM` | Sender, for example `Primeresearch Consultants <info@primeresearchconsultants.co.zm>` |
 | `MAIL_TO` | Inbox that receives new submission notifications |
+| `MAIL_TO_ACADEMIC` | Inbox for academic enquiries, which belong to PulseResearch. Empty sends them to PulseResearch's email in `src/config/site.ts` (research@pulseprodigy.com), tagged `[PulseResearch]` |
+| `TRUSTED_PROXY_HOPS` | Which address in `X-Forwarded-For` is the visitor's, counted from the right (default `1`). Rate limits use it, so it must be one a visitor cannot fake: see Trusted proxies below. Run the app behind a proxy rather than exposed directly |
+
+### Mailbox password
+
+Whenever the mailbox's password is missing or refused, the dashboard's Overview page asks for it. The site tries what you paste with the mail server at once, keeps it only if it works, and sends a test message to the team's inbox. It is stored in a `mail-password` file beside the database and wins over `SMTP_PASS`; delete the file to go back to that setting. An app password made for the website is best, because the mailbox's own password can then change without stopping the website's emails. The mailbox's own password works too. With a remote database there is no folder for the file, so set `SMTP_PASS`.
 
 ## Deployment
 
 The site needs a Node.js server. Choose one of these options.
 
 ### Option 1: Hostinger Node.js hosting or any VPS
+
+On Hostinger, primeresearchconsultants.co.zm is already set up as a website on the owner's Business plan. The domain uses Hostinger's nameservers, so its DNS records are managed in Hostinger (Zamnet only holds the registration), and HTTPS is on. Updates are uploaded as a zip of the pushed commit (`git archive`) and built there as a Node.js app (Next.js, Node.js 22). To have every push go live by itself instead, connect GitHub under Advanced, Git, and then push only tested work.
 
 1. Upload the project (or connect the Git repository) and set the environment variables above.
 2. Build and start:
@@ -119,8 +128,13 @@ The site needs a Node.js server. Choose one of these options.
    npm start          # listens on port 3000, or $PORT
    ```
 
-3. Make sure the `data/` folder is on persistent storage and is included in your backups.
-4. Point your domain at the app and enable HTTPS.
+   The build uses webpack (`next build --webpack`) because Hostinger's build servers cannot run Turbopack, the newer default.
+
+3. Keep the database outside the app's folder. Hostinger replaces that folder on every deployment, and the default location inside it would lose every enquiry. Set `DATABASE_URL` to a full path elsewhere in the account, for example `file:/home/<account>/domains/primeresearchconsultants.co.zm/data/primeresearch.db`. The folder is created on first use. Back up the whole folder, because the newest entries sit in the `-wal` file beside the database, and keep the copy private: the site's session secret and mailbox password are in there too. On the server, the site makes these files readable only by its own account.
+4. Point your domain at the app and enable HTTPS, unless your host has already done both.
+5. Check that the app works out visitors' addresses correctly: see Trusted proxies below.
+
+Hostinger runs the app on a private socket and ignores the port it asks for. Next.js does not know that: after a sign-in it would call its own port to fetch the next page, admin cookie included, and on a shared server that port can belong to another customer. `src/instrumentation.ts` stops the call, and `tests/e2e/private-socket.spec.ts` checks that it stays stopped.
 
 ### Option 2: Docker
 
@@ -144,6 +158,16 @@ Serverless platforms have no persistent disk, so use a hosted libSQL database:
 
 Note that rate limiting is held in memory per server instance, which is strongest on a single server.
 
+### Trusted proxies
+
+Rate limits need each visitor's real address, which reaches the app in the `X-Forwarded-For` header. `/api/health` shows that list as letters, one for each address and the same letter for the same address, and `visitor` is the one the app uses. To check the setting, ask for it with a made-up address:
+
+```bash
+curl -s -H 'X-Forwarded-For: 203.0.113.7' https://www.primeresearchconsultants.co.zm/api/health
+```
+
+`A` is then the made-up address and `B` is yours, so `visitor` must be `B`. If it is not, set `TRUSTED_PROXY_HOPS` to the position of the last `B`, counted from the right. On Hostinger the default is right: the answer is `ABABB`, which ends with the visitor (checked on 29 December 2026).
+
 ## Quality checks
 
 ```bash
@@ -154,17 +178,21 @@ npm run test:e2e     # end-to-end tests in a real browser (builds and starts the
 
 The end-to-end suite covers every page, the forms and wizard, the calculator, the admin sign-in and workflow, and checks that no rendered page contains an em or en dash. Pages are checked on desktop, on a standard phone and on a 320px small phone, where nothing may scroll sideways. It uses Playwright: run `npx playwright install chromium` once, or set `PW_CHROMIUM_PATH` to an existing Chromium binary.
 
-## Before launch
+## Launch checklist
 
-- [ ] Replace the placeholder email, phone number and address in `src/config/site.ts` (the brand kit's details are placeholders, including the domain)
+The site went live at https://www.primeresearchconsultants.co.zm on 29 December 2026. Still to do:
+
+- [x] Create the info@primeresearchconsultants.co.zm mailbox, because the site shows that address and sends enquiries to it (created on 29 December 2026). The phone number is confirmed, and the address shows as Lusaka, Zambia. To add a street, set `contact.address.street` and `contact.mapUrl` in `src/config/site.ts`
 - [ ] Add your PACRA registration, TPIN and data protection registration numbers in `src/config/site.ts`
 - [ ] Register with the Office of the Data Protection Commissioner if you have not already, and ask a legal adviser to review `src/content/legal.ts`
-- [ ] Set `ADMIN_EMAIL`, a strong `ADMIN_PASSWORD` and `SESSION_SECRET` on the server
-- [ ] Configure SMTP so the team receives notifications, then send a test enquiry
-- [ ] Add your LinkedIn and Facebook page addresses, and a WhatsApp number if you use one
+- [x] Set a strong `ADMIN_PASSWORD` in Hostinger (done on 30 December 2026). `ADMIN_EMAIL` is info@primeresearchconsultants.co.zm
+- [x] Connect email: done and tested on 30 December 2026. The website signs in to info@primeresearchconsultants.co.zm with the mailbox's own password, so after changing that password in Hostinger, enter the new one on the dashboard's Overview page, which asks for it by itself
+- [x] Deploy a second time and check that the database is kept, which proves it sits outside the app's folder. The test enquiry sent before that update is PRC-2612-69KLA: look for it in the dashboard, then close or delete it
+- [ ] Add your LinkedIn and Facebook page addresses
+- [ ] Add PulseResearch's website address to `site.group.pulse.url` (`src/config/site.ts`) once it is live. Its email, phone and WhatsApp are confirmed, and academic enquiries already go to its inbox
 - [ ] Review the course durations, typical timelines and commitments so they match how you work
 - [ ] Optionally add real photographs of your team and fieldwork, following the brand photography guidance
-- [ ] Submit `https://your-domain/sitemap.xml` to Google Search Console
+- [ ] Submit `https://www.primeresearchconsultants.co.zm/sitemap.xml` to Google Search Console
 
 ## Primeresearch Management System
 

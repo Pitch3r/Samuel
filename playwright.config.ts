@@ -31,7 +31,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `rm -rf .e2e-data && npm run build && npx next start -p ${port}`,
+    // Node removes the old test database so the command also works on Windows, which has no rm -rf.
+    command: `node -e "require('fs').rmSync('.e2e-data',{recursive:true,force:true})" && npm run build && npx next start -p ${port}`,
     url: `${baseURL}/api/health`,
     timeout: 600_000,
     reuseExistingServer: false,

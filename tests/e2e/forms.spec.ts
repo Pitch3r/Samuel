@@ -26,6 +26,20 @@ test("newsletter sign-up in the footer", async ({ page }) => {
   await expect(page.locator("footer").getByText(/You are subscribed/)).toBeVisible();
 });
 
+test("unsubscribe links ask first, so mail scanners cannot unsubscribe anyone", async ({ page, request }) => {
+  // Opening the link only redirects to a confirmation page, with an address relative to the site.
+  const opened = await request.get("/api/newsletter/unsubscribe?token=sample-token", { maxRedirects: 0 });
+  expect(opened.status()).toBe(303);
+  expect(opened.headers()["location"]).toBe("/newsletter/unsubscribe?token=sample-token");
+
+  await page.goto("/newsletter/unsubscribe?token=sample-token");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Unsubscribe from our newsletter?");
+  await page.getByRole("button", { name: "Unsubscribe" }).click();
+  // The token is made up, so the confirmation reports that no subscription matched.
+  await expect(page).toHaveURL(/\/newsletter\/unsubscribed\?status=invalid$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("We could not find that subscription.");
+});
+
 test("sample size calculator computes and explains results", async ({ page }) => {
   await page.goto("/tools/sample-size-calculator");
   await page.getByLabel("Margin of error value").fill("3");
@@ -77,6 +91,19 @@ test("study finder leads into a pre-filled proposal wizard that submits", async 
   await expect(page.getByText("Thank you. Your brief is with us.")).toBeVisible();
 });
 
+test("picking a study goal does not move the cards under the pointer", async ({ page }) => {
+  await page.goto("/");
+  const finder = page.locator("#study-finder");
+  const card = finder.getByRole("radio", { name: "Get support with my thesis or paper" });
+  await card.scrollIntoViewIfNeeded();
+  // Where the card sits inside its column, so nothing elsewhere on the page can affect the measurement.
+  const offset = () => card.evaluate((el) => Math.round(el.getBoundingClientRect().top - el.parentElement!.getBoundingClientRect().top));
+  const before = await offset();
+  await card.click();
+  await expect(finder.getByRole("link", { name: "Contact PulseResearch" })).toBeVisible();
+  expect(await offset()).toBe(before);
+});
+
 test("training enquiry pre-selects the chosen course", async ({ page }) => {
   await page.goto("/training");
   const main = page.getByRole("main");
@@ -110,4 +137,36 @@ test("field network application", async ({ page }) => {
   await main.getByLabel(/I agree that Primeresearch may keep these details/).check();
   await main.getByRole("button", { name: "Submit application" }).click();
   await expect(page.getByText("Thank you for applying.")).toBeVisible();
+});
+
+test("academic enquiries are routed to PulseResearch", async ({ page }) => {
+  const main = page.getByRole("main");
+  await page.goto("/");
+  await page.locator("#study-finder").scrollIntoViewIfNeeded();
+  await main.getByRole("radio", { name: "Get support with my thesis or paper" }).click();
+  await main.getByRole("link", { name: "Contact PulseResearch" }).click();
+  await expect(page).toHaveURL(/\/pulseresearch#contact$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("PulseResearch");
+
+  await page.goto("/contact?enquiry=academic");
+  await expect(main.getByLabel("What is your enquiry about?")).toHaveValue("Academic support (PulseResearch)");
+  await main.getByLabel("Your name").fill("Natasha Zulu");
+  await main.getByLabel("Email address").fill("natasha@example.com");
+  await main.getByLabel("Your message").fill("I need help choosing the right statistical test for my dissertation.");
+  await main.getByLabel(/I agree that Primeresearch/).check();
+  await main.getByRole("button", { name: "Send message" }).click();
+  await expect(page.getByText("Thank you. Your message is with us.")).toBeVisible();
+});
+
+test.describe("before a page's script has arrived", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("no form can be sent, so an early press cannot lose an enquiry", async ({ page }) => {
+    for (const address of ["/contact", "/training", "/careers"]) {
+      await page.goto(address);
+      const buttons = page.locator("main form button[type=submit], footer form button[type=submit]");
+      await expect(buttons).toHaveCount(2);
+      for (const button of await buttons.all()) await expect(button).toBeDisabled();
+    }
+  });
 });

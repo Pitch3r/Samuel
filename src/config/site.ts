@@ -1,10 +1,10 @@
 /**
  * Central site configuration.
  *
- * IMPORTANT: the contact details below are the placeholders supplied in the
- * brand kit ("Every contact detail in this kit is a placeholder"). Replace them
- * with the real details before launch. Optional fields left empty are hidden
- * on the site automatically.
+ * The owner confirmed the domain and phone number below in December 2026, and
+ * chose to show the address as Lusaka, Zambia with no street. They own
+ * primeresearchconsultants.co.zm only, not the shorter primeresearch.co.zm.
+ * Optional fields left empty are hidden on the site automatically.
  */
 export const site = {
   name: "Primeresearch Consultants",
@@ -21,25 +21,26 @@ export const site = {
   description:
     "Primeresearch Consultants: market research, opinion polling, evaluation and data analysis in Zambia. Evidence-led insight at every level of research.",
   intro:
-    "Primeresearch Consultants is a Zambian research and advisory firm specialising in market research, public opinion polling, evaluation and data analysis. We support research at every level, from individual scholars to national studies, with one discipline throughout: clear questions, sound methods, and findings you can act on.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.primeresearch.co.zm").replace(/\/$/, ""),
+    "Primeresearch Consultants is a Zambian research and advisory firm specialising in market research, public opinion polling, evaluation and data analysis. We support research at every level, from national studies to individual scholarship through our academic company, PulseResearch, with one discipline throughout: clear questions, sound methods, and findings you can act on.",
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.primeresearchconsultants.co.zm").replace(/\/$/, ""),
   locale: "en_ZM",
   newsletterName: "The Prime Insight",
 
   contact: {
-    email: "info@primeresearch.co.zm",
-    phone: "+260 97 000 0000",
-    phoneHref: "+260970000000",
+    email: "info@primeresearchconsultants.co.zm",
+    phone: "+260 970 304 143",
+    phoneHref: "+260970304143",
     /** International format without "+", e.g. "260970000000". Empty hides WhatsApp links. */
-    whatsapp: "",
+    whatsapp: "260970304143",
     address: {
-      street: "Plot 000, Great East Road",
+      /** Leave empty to show the city and country only. Update mapUrl to match. */
+      street: "" as string,
       city: "Lusaka",
       country: "Zambia",
     },
     hours: "Monday to Friday, 08:00 to 17:00 (CAT)",
     responseTime: "We reply to every enquiry within one working day.",
-    mapUrl: "https://www.google.com/maps/search/?api=1&query=Great+East+Road%2C+Lusaka%2C+Zambia",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=Lusaka%2C+Zambia",
   },
 
   /** Leave empty to hide. Use full URLs. */
@@ -47,6 +48,28 @@ export const site = {
     linkedin: "",
     facebook: "",
     x: "",
+  },
+
+  /**
+   * The Primeresearch group. Primeresearch Consultants is the parent company of
+   * PulseResearch, which is purely academic: students, academics and university
+   * research are routed to it across the site.
+   */
+  group: {
+    line: "Primeresearch Consultants is the parent company of PulseResearch, our academic research company.",
+    pulse: {
+      name: "PulseResearch",
+      role: "Our academic research company",
+      summary:
+        "PulseResearch is the academic company of the Primeresearch group. It helps students, supervisors and universities plan, analyse and present research.",
+      /** Public website as a full URL. Empty hides the website link until the site is live. */
+      url: "" as string,
+      email: "research@pulseprodigy.com",
+      phone: "+260 970 304 143",
+      phoneHref: "+260970304143",
+      /** International format without "+". Empty hides WhatsApp links. */
+      whatsapp: "260970304143",
+    },
   },
 
   legal: {
@@ -60,6 +83,11 @@ export const site = {
     dataProtectionRegistration: "",
   },
 } as const;
+
+/** The address on one line. An empty part, such as the street, is left out. */
+export const fullAddress = [site.contact.address.street, site.contact.address.city, site.contact.address.country]
+  .filter(Boolean)
+  .join(", ");
 
 export type NavItem = { label: string; href: string; description?: string };
 
@@ -79,6 +107,7 @@ export const footerNav = {
     { label: "Our approach", href: "/approach" },
     { label: "Sectors", href: "/sectors" },
     { label: "Careers and field network", href: "/careers" },
+    { label: "PulseResearch (academic)", href: "/pulseresearch" },
     { label: "Contact", href: "/contact" },
   ],
   resources: [

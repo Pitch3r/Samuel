@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowRight, CircleCheck, LoaderCircle } from "lucide-react";
 import { useFormSubmit } from "@/components/forms/use-form-submit";
 import { FieldError, Honeypot } from "@/components/ui/form-controls";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { newsletterSchema } from "@/lib/validation";
 import { cn } from "@/lib/utils";
 
@@ -65,11 +66,10 @@ export function NewsletterForm({ source = "footer", tone = "dark" }: { source?: 
           aria-invalid={Boolean(form.fieldErrors.email) || undefined}
           className={cn(
             "min-w-0 flex-1 bg-transparent py-2 text-sm outline-none focus-visible:outline-none",
-            tone === "dark" ? "text-white placeholder:text-white/45" : "text-charcoal placeholder:text-slate/70",
+            tone === "dark" ? "text-white placeholder:text-white/60" : "text-charcoal placeholder:text-slate",
           )}
         />
-        <button
-          type="submit"
+        <SubmitButton
           disabled={form.status === "submitting"}
           className={cn(
             "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 font-display text-sm font-semibold transition-colors disabled:opacity-60",
@@ -82,7 +82,7 @@ export function NewsletterForm({ source = "footer", tone = "dark" }: { source?: 
             <ArrowRight className="size-4" aria-hidden="true" />
           )}
           Subscribe
-        </button>
+        </SubmitButton>
       </div>
       <div className="mt-2 min-h-5 pl-5">
         {form.fieldErrors.email ? (

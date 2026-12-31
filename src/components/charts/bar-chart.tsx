@@ -56,7 +56,10 @@ export function BarChart({
   tableCaption?: string;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(640);
+  // The server cannot know how wide the chart will be, so it draws it 640px wide. Until the real
+  // width is measured that drawing is clipped, so it cannot make the page wider than a phone.
+  const [measured, setMeasured] = useState<number | null>(null);
+  const width = measured ?? 640;
   const [active, setActive] = useState<number | null>(null);
   const reduce = useReducedMotion();
   const id = useId();
@@ -64,7 +67,7 @@ export function BarChart({
   useEffect(() => {
     const element = wrapRef.current;
     if (!element) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(160, entry.contentRect.width)));
+    const observer = new ResizeObserver(([entry]) => setMeasured(Math.max(160, entry.contentRect.width)));
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
@@ -86,7 +89,7 @@ export function BarChart({
 
   return (
     <figure className={cn("w-full", className)}>
-      <div ref={wrapRef} className="relative w-full min-w-0" style={{ height }}>
+      <div ref={wrapRef} className={cn("relative w-full min-w-0", measured === null && "overflow-x-clip")} style={{ height }}>
         <svg width={width} height={height} role="img" aria-labelledby={`${id}-title`} className="absolute inset-x-0 top-0 block overflow-visible">
           <title id={`${id}-title`}>{ariaLabel}</title>
           <g transform={`translate(${margin.left},${margin.top})`}>

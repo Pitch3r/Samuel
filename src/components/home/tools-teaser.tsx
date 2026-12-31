@@ -7,6 +7,7 @@ import { ArrowRight, Calculator, ClipboardList } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { confidenceLevels, sampleSize, type ConfidenceLevel } from "@/lib/sample-size";
 import { cn } from "@/lib/utils";
+import { moveWithArrows } from "@/lib/keyboard";
 
 export function ToolsTeaser() {
   const [moe, setMoe] = useState(5);
@@ -47,7 +48,7 @@ export function ToolsTeaser() {
               <p id="teaser-confidence" className="text-sm font-semibold text-navy">
                 Confidence level
               </p>
-              <div role="radiogroup" aria-labelledby="teaser-confidence" className="mt-3 flex flex-wrap gap-1.5">
+              <div role="radiogroup" onKeyDown={moveWithArrows} aria-labelledby="teaser-confidence" className="mt-3 flex flex-wrap gap-1.5">
                 {confidenceLevels.map((entry) => (
                   <button
                     key={entry.level}
@@ -102,7 +103,7 @@ export function ToolsTeaser() {
           Answer a few short questions about your decision, scope and timeline. A researcher will reply within one working day.
         </p>
         <ol className="mt-6 space-y-2.5 text-sm text-white/80">
-          {["Your goal", "The decision you face", "Scope and timeline", "How to reach you"].map((step, index) => (
+          {["Your goal", "The decision you face", "Scope and timeline", "How to reach you", "Review and send"].map((step, index) => (
             <li key={step} className="flex items-center gap-3">
               <span className="grid size-6 place-items-center rounded-full border border-white/20 font-display text-xs font-bold">
                 {index + 1}

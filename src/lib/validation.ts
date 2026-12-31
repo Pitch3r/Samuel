@@ -36,13 +36,16 @@ const consent = z.literal(true, { error: "Please agree to the privacy notice so 
 /** Spam signals sent with every public form. */
 const antiSpam = {
   company_website: z.string().max(500).optional().default(""),
-  startedAt: z.number().int().nonnegative().optional(),
+  /** Milliseconds between the form appearing and being sent, measured in the browser. */
+  fillMs: z.number().int().nonnegative().optional(),
 };
+
+export const ACADEMIC_ENQUIRY = "Academic support (PulseResearch)";
 
 export const enquiryTypes = [
   "General enquiry",
   "Request a proposal",
-  "Academic support",
+  ACADEMIC_ENQUIRY,
   "Training",
   "Media",
   "Careers",

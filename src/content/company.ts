@@ -35,7 +35,7 @@ export const reasons: { title: string; detail: string; icon: IconName }[] = [
   },
   {
     title: "Research at every level",
-    detail: "The same discipline whether the client is a student, a start-up or a ministry.",
+    detail: "The same discipline for a start-up or a ministry, and for students through our academic company, PulseResearch.",
     icon: "layers",
   },
 ];
@@ -56,7 +56,7 @@ export const clientTypes: { title: string; icon: IconName }[] = [
   { title: "NGOs and development partners", icon: "handshake" },
   { title: "Universities and institutes", icon: "book-open" },
   { title: "Small and medium enterprises", icon: "building" },
-  { title: "Students and researchers", icon: "graduation-cap" },
+  { title: "Students, through PulseResearch", icon: "graduation-cap" },
 ];
 
 export const capabilities: { title: string; detail: string; icon: IconName }[] = [

@@ -5,8 +5,9 @@ import { useState } from "react";
 import { LoaderCircle, Send } from "lucide-react";
 import { FormSuccess } from "@/components/forms/form-success";
 import { useFormSubmit } from "@/components/forms/use-form-submit";
-import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { Checkbox, Field, FieldError, Honeypot, Input, Select, Textarea } from "@/components/ui/form-controls";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { contactSchema, enquiryTypes } from "@/lib/validation";
 
 const initial = {
@@ -37,7 +38,7 @@ export function ContactForm({ defaultType }: { defaultType?: string }) {
       <FormSuccess
         title="Thank you. Your message is with us."
         reference={form.reference}
-        message="A researcher will reply within one working day. We have also sent a copy of your message to your email address."
+        message="A researcher will reply within one working day. We have also emailed you a confirmation with your reference."
         onReset={() => {
           setValues(initial);
           form.reset();
@@ -134,14 +135,14 @@ export function ContactForm({ defaultType }: { defaultType?: string }) {
         <p id="contact-form-note" className="text-xs text-slate">
           We reply within one working day. Fields marked * are required.
         </p>
-        <Button type="submit" size="lg" disabled={form.status === "submitting"}>
+        <SubmitButton className={buttonClasses({ size: "lg" })} disabled={form.status === "submitting"}>
           {form.status === "submitting" ? (
             <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
           ) : (
             <Send className="size-4" aria-hidden="true" />
           )}
           {form.status === "submitting" ? "Sending" : "Send message"}
-        </Button>
+        </SubmitButton>
       </div>
     </form>
   );

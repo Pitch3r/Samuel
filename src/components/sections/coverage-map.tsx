@@ -22,8 +22,7 @@ export function CoverageMap() {
       <figure className="relative">
         <svg
           viewBox={ZAMBIA_VIEWBOX}
-          role="group"
-          aria-label="Map of Zambia's ten provinces"
+          aria-hidden="true"
           className="h-auto w-full"
         >
           {zambiaProvinces.map((item) => {
@@ -32,22 +31,11 @@ export function CoverageMap() {
               <path
                 key={item.id}
                 d={item.path}
-                role="button"
-                tabIndex={0}
-                aria-label={`${item.name} Province`}
-                aria-pressed={isActive}
                 onMouseEnter={() => setActive(item.id)}
-                onFocus={() => setActive(item.id)}
                 onClick={() => setActive(item.id)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    setActive(item.id);
-                  }
-                }}
                 className={cn(
-                  "cursor-pointer stroke-navy stroke-[1.6] transition-[fill] duration-300 outline-none",
-                  isActive ? "fill-blue" : "fill-white/[0.13] hover:fill-white/25 focus-visible:fill-white/25",
+                  "cursor-pointer stroke-navy stroke-[1.6] transition-[fill] duration-300",
+                  isActive ? "fill-blue" : "fill-white/[0.13] hover:fill-white/25",
                 )}
               />
             );
@@ -68,10 +56,12 @@ export function CoverageMap() {
           ))}
           {lusaka && (
             <g aria-hidden="true">
-              <circle cx={lusaka.capitalPoint.x} cy={lusaka.capitalPoint.y} r="20" className="fill-gold/25">
-                <animate attributeName="r" values="10;26;10" dur="2.6s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.9;0;0.9" dur="2.6s" repeatCount="indefinite" />
-              </circle>
+              <circle
+                cx={lusaka.capitalPoint.x}
+                cy={lusaka.capitalPoint.y}
+                r="26"
+                className="animate-map-ping fill-gold/25 [transform-box:fill-box] [transform-origin:center]"
+              />
               <circle cx={lusaka.capitalPoint.x} cy={lusaka.capitalPoint.y} r="8" className="fill-gold stroke-navy stroke-[2.5]" />
             </g>
           )}

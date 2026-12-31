@@ -8,7 +8,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <MotionConfig reducedMotion="user">
       {children}
       <Toaster
-        position="bottom-right"
+        // Not at the right, where it covered the article editor's save buttons on a laptop.
+        position="bottom-center"
         toastOptions={{
           classNames: {
             toast: "!rounded-xl !border !border-mist !shadow-lift !font-sans",

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { PulseLogo } from "@/components/brand/pulse-logo";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
 import { SocialLinks } from "@/components/layout/social-links";
-import { footerNav, site } from "@/config/site";
+import { EmailText } from "@/components/ui/email-text";
+import { footerNav, fullAddress, site } from "@/config/site";
 import { services } from "@/content/services";
 
 export function Footer() {
@@ -34,7 +36,7 @@ export function Footer() {
           <div>
             <NewsletterForm source="footer" />
             <p className="pl-5 text-xs text-white/50">
-              No spam. Unsubscribe in one click. Read our{" "}
+              No spam. Unsubscribe at any time. Read our{" "}
               <Link href="/privacy" className="underline underline-offset-2 hover:text-white">
                 privacy notice
               </Link>
@@ -53,7 +55,7 @@ export function Footer() {
               <li>
                 <a href={`mailto:${site.contact.email}`} className="flex items-center gap-3 transition-colors hover:text-white">
                   <Mail className="size-4 shrink-0 text-gold" strokeWidth={1.75} aria-hidden="true" />
-                  {site.contact.email}
+                  <EmailText email={site.contact.email} />
                 </a>
               </li>
               <li>
@@ -65,7 +67,7 @@ export function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-gold" strokeWidth={1.75} aria-hidden="true" />
                 <span>
-                  {site.contact.address.street}, {site.contact.address.city}, {site.contact.address.country}
+                  {fullAddress}
                 </span>
               </li>
               <li className="flex items-start gap-3">
@@ -74,6 +76,13 @@ export function Footer() {
               </li>
             </ul>
             <SocialLinks className="mt-7" />
+            <Link
+              href="/pulseresearch"
+              className="mt-8 inline-flex flex-col gap-2.5 rounded-2xl border border-white/10 px-4 py-3.5 transition-colors hover:border-white/25 hover:bg-white/[0.04]"
+            >
+              <span className="text-xs text-white/50">Our academic company</span>
+              <PulseLogo tone="dark" size="sm" />
+            </Link>
           </div>
 
           <FooterColumn title="Services" links={services.map((service) => ({ label: service.shortTitle, href: `/services/${service.slug}` }))} />
@@ -84,7 +93,7 @@ export function Footer() {
         <div className="flex flex-col gap-4 border-t border-white/10 py-8 text-xs leading-relaxed text-white/50 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl space-y-1">
             <p>
-              © {year} {site.legalName}. {site.legal.line}
+              © {year} {site.legalName}. {site.legal.line} {site.group.line}
             </p>
             {registrations.length > 0 && <p>{registrations.join(" · ")}</p>}
           </div>
@@ -97,7 +106,7 @@ export function Footer() {
               </li>
             ))}
             <li>
-              <span className="text-white/40">{site.tagline}</span>
+              <span className="text-white/60">{site.tagline}</span>
             </li>
           </ul>
         </div>
@@ -109,7 +118,7 @@ export function Footer() {
 function FooterColumn({ title, links }: { title: string; links: { label: string; href: string }[] }) {
   return (
     <div>
-      <p className="font-display text-sm font-bold tracking-[0.14em] text-white/45 uppercase">{title}</p>
+      <p className="font-display text-sm font-bold tracking-[0.14em] text-white/60 uppercase">{title}</p>
       <ul className="mt-5 space-y-3">
         {links.map((link) => (
           <li key={link.href}>

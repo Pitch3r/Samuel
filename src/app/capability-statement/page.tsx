@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { ArrowLeft, Check } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { PrintButton } from "@/components/capability/print-button";
-import { site } from "@/config/site";
+import { fullAddress, site } from "@/config/site";
 import { deliverables, ethicsCommitments, processSteps, qualityProtocol } from "@/content/approach";
 import { capabilities, clientTypes, fieldLanguages, reasons } from "@/content/company";
 import { sectors } from "@/content/sectors";
@@ -25,7 +26,9 @@ function Heading({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function CapabilityStatementPage() {
+export default async function CapabilityStatementPage() {
+  // Rendered when it is requested, so the date printed on the statement is the day it is downloaded.
+  await connection();
   const today = formatDate(new Date());
   return (
     <div className="min-h-dvh bg-cloud py-8 print:bg-white print:py-0">
@@ -84,6 +87,10 @@ export default function CapabilityStatementPage() {
                   <dd className="font-semibold">{site.legal.tpin}</dd>
                 </div>
               )}
+              <div>
+                <dt className="text-white/60">Group</dt>
+                <dd className="font-semibold">Parent company of {site.group.pulse.name}, academic research support</dd>
+              </div>
               <div>
                 <dt className="text-white/60">Coverage</dt>
                 <dd className="font-semibold">All ten provinces of Zambia; Southern and Eastern Africa</dd>
@@ -219,7 +226,7 @@ export default function CapabilityStatementPage() {
               {site.contact.email} · {site.contact.phone}
             </p>
             <p className="text-white/80">
-              {site.contact.address.street}, {site.contact.address.city}, {site.contact.address.country}
+              {fullAddress}
             </p>
           </div>
           <div className="text-[9.5pt] sm:text-right print:text-right">

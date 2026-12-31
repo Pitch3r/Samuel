@@ -1,10 +1,11 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight, Download } from "lucide-react";
+import { EmailNotice } from "@/components/admin/email-notice";
 import { Panel, PageTitle, StatTile, StatusBadge } from "@/components/admin/ui";
 import { BarChart } from "@/components/charts/bar-chart";
 import { getDashboardData, statusLabels, submissionKinds } from "@/lib/admin-data";
 import { requireAdmin } from "@/lib/auth";
-import { emailConfigured } from "@/lib/email";
 import { kindLabels } from "@/lib/submission-fields";
 import { formatDateTime } from "@/lib/utils";
 
@@ -40,12 +41,10 @@ export default async function DashboardPage() {
         }
       />
 
-      {!emailConfigured() && (
-        <p className="rounded-xl bg-gold-tint px-4 py-3 text-sm text-navy ring-1 ring-gold/40">
-          Email notifications are off because SMTP is not configured. Submissions are still saved here. See the README to connect
-          your mailbox.
-        </p>
-      )}
+      {/* Streamed in, so a slow mail server never holds up the dashboard. */}
+      <Suspense fallback={null}>
+        <EmailNotice />
+      </Suspense>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label="New, awaiting reply" value={data.statusTotals.new} context="Across all submission types" />

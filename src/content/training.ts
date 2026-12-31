@@ -113,7 +113,7 @@ export const courses: Course[] = [
     icon: "graduation-cap",
     duration: "3 months",
     level: "Early career",
-    summary: "Structured one-to-one guidance for graduate students and junior researchers building their practice.",
+    summary: "Structured one-to-one guidance for junior researchers and analysts building their practice inside organisations.",
     outcomes: ["A personal development plan", "Regular feedback on live research work", "Guidance on publishing and presenting"],
   },
 ];

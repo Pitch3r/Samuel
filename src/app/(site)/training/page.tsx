@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Stagger, StaggerItem } from "@/components/motion/reveal";
 import { CtaBand } from "@/components/sections/cta-band";
@@ -62,7 +63,15 @@ export default function TrainingPage() {
             eyebrow="Courses"
             title="A practical curriculum, from first principles to dashboards."
             lead="Every course can be tailored to your sector, your data and your team's starting point."
-          />
+          >
+            <p className="mt-4 text-sm text-slate">
+              Studying for a degree and want one-to-one research support?{" "}
+              <Link href="/pulseresearch" className="font-semibold text-pulse underline-offset-2 hover:underline">
+                PulseResearch, our academic company
+              </Link>{" "}
+              works with individual students.
+            </p>
+          </SectionHeading>
           <div className="mt-12">
             <TrainingCatalogue />
           </div>

@@ -10,6 +10,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Checkbox, ChoiceChips, Field, FieldError, Honeypot, Input, Textarea } from "@/components/ui/form-controls";
 import { services } from "@/content/services";
 import { studyGoals } from "@/content/study-finder";
+import { PulseLogo } from "@/components/brand/pulse-logo";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import {
@@ -20,6 +21,7 @@ import {
   proposalSchema,
   timelineOptions,
 } from "@/lib/validation";
+import { moveWithArrows } from "@/lib/keyboard";
 
 const STORAGE_KEY = "primeresearch:proposal-draft";
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -104,6 +106,12 @@ export function ProjectWizard({ initialGoal, initialService }: { initialGoal?: s
   const [restored, setRestored] = useState(initial.restored);
   const form = useFormSubmit("/api/proposals");
   const topRef = useRef<HTMLDivElement>(null);
+  const { markRestored } = form;
+
+  // A visitor who comes back to saved answers may click straight through to send, which is not a bot.
+  useEffect(() => {
+    if (initial.restored) markRestored();
+  }, [initial.restored, markRestored]);
 
   useEffect(() => {
     try {
@@ -200,7 +208,7 @@ export function ProjectWizard({ initialGoal, initialService }: { initialGoal?: s
                 <span
                   className={cn(
                     "flex items-center gap-2 text-xs font-semibold",
-                    index === step ? "text-navy" : index < step ? "text-blue" : "text-slate/60",
+                    index === step ? "text-navy" : index < step ? "text-blue" : "text-slate",
                   )}
                 >
                   <span
@@ -258,7 +266,7 @@ export function ProjectWizard({ initialGoal, initialService }: { initialGoal?: s
                   <h2 className="font-display text-2xl font-bold text-navy">What do you need to know?</h2>
                   <p className="mt-2 text-slate">Choose the goal closest to yours. You can refine it in the next step.</p>
                 </div>
-                <div data-field="goal" role="radiogroup" aria-label="Your goal" className="grid gap-2.5 sm:grid-cols-2">
+                <div data-field="goal" role="radiogroup" onKeyDown={moveWithArrows} aria-label="Your goal" className="grid gap-2.5 sm:grid-cols-2">
                   {[...studyGoals.map((item) => ({ label: item.goal, icon: item.icon, service: item.service })), { label: OTHER_GOAL, icon: "compass" as const, service: "" }].map(
                     (option) => {
                       const isOn = values.goal === option.label;
@@ -288,6 +296,18 @@ export function ProjectWizard({ initialGoal, initialService }: { initialGoal?: s
                   )}
                 </div>
                 <FieldError message={e.goal} />
+                {studyGoals.find((item) => item.goal === values.goal)?.partner === "pulseresearch" && (
+                  <div role="note" className="flex flex-col gap-4 rounded-2xl border border-pulse/25 bg-pulse-tint/60 p-5 sm:flex-row sm:items-center">
+                    <PulseLogo size="sm" />
+                    <p className="text-sm leading-relaxed text-charcoal">
+                      Academic work is handled by PulseResearch, our academic company. Carry on here and we will pass your brief to them within one working day, or{" "}
+                      <Link href="/pulseresearch#contact" className="font-semibold text-pulse underline underline-offset-2 hover:text-pulse-ink">
+                        contact PulseResearch directly
+                      </Link>
+                      .
+                    </p>
+                  </div>
+                )}
                 <div data-field="services" className="space-y-3">
                   <p className="text-sm font-semibold text-navy">
                     Which areas are relevant?<span className="ml-0.5 text-blue">*</span>

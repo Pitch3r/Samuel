@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { csvCell, toCsv } from "@/lib/csv";
 import { renderMarkdown } from "@/lib/markdown";
 import { rateLimit, resetRateLimits } from "@/lib/rate-limit";
-import { clientIp, createReference, escapeHtml } from "@/lib/request";
+import { clientIp, createReference, describeProxies, escapeHtml, forwardedChain } from "@/lib/request";
 import { looksLikeSpam, minFillTime } from "@/lib/spam";
 
 describe("rateLimit", () => {
@@ -17,16 +17,38 @@ describe("rateLimit", () => {
   });
 });
 
+describe("rateLimit memory", () => {
+  it("keeps a busy shared key when a flood of new keys arrives", () => {
+    resetRateLimits();
+    rateLimit("login:all", { limit: 1000, windowMs: 60_000 });
+    for (let i = 0; i < 10_500; i++) {
+      rateLimit(`flood:${i}`, { limit: 5, windowMs: 60_000 });
+      if (i % 1000 === 0) rateLimit("login:all", { limit: 1000, windowMs: 60_000 });
+    }
+    // The shared key was used recently, so it survived and still counts its earlier hits.
+    let blockedAfter = 0;
+    for (let i = 0; i < 1000; i++) {
+      if (!rateLimit("login:all", { limit: 1000, windowMs: 60_000 }).ok) {
+        blockedAfter = i;
+        break;
+      }
+    }
+    expect(blockedAfter).toBeGreaterThan(0);
+    expect(blockedAfter).toBeLessThan(1000 - 10);
+    resetRateLimits();
+  });
+});
+
 describe("spam checks", () => {
   it("flags a filled honeypot", () => {
     expect(looksLikeSpam({ company_website: "http://spam.example" }, 3000)).toBe(true);
   });
 
-  it("flags forms submitted faster than a person could", () => {
-    const now = 1_000_000;
-    expect(looksLikeSpam({ startedAt: now - 500 }, 3000, now)).toBe(true);
-    expect(looksLikeSpam({ startedAt: now - 8000 }, 3000, now)).toBe(false);
-    expect(looksLikeSpam({}, 3000, now)).toBe(false);
+  it("flags forms sent faster than a person could fill them", () => {
+    expect(looksLikeSpam({ fillMs: 500 }, 3000)).toBe(true);
+    expect(looksLikeSpam({ fillMs: 8000 }, 3000)).toBe(false);
+    expect(looksLikeSpam({}, 3000)).toBe(false);
+    expect(looksLikeSpam({ fillMs: 10 }, 0)).toBe(false);
   });
 
   it("can be relaxed by environment for automated tests", () => {
@@ -42,9 +64,27 @@ describe("request helpers", () => {
     expect(createReference(new Date("2026-10-01T10:00:00Z"))).toMatch(/^PRC-2610-[A-HJ-NP-Z2-9]{5}$/);
   });
 
-  it("reads the first forwarded IP", () => {
-    expect(clientIp(new Headers({ "x-forwarded-for": "41.72.1.2, 10.0.0.1" }))).toBe("41.72.1.2");
+  it("takes the visitor's IP from the entry the proxy added, not one the visitor can fake", () => {
+    // A visitor sends a made-up address; the proxy appends the real one.
+    expect(clientIp(new Headers({ "x-forwarded-for": "1.2.3.4, 41.72.1.2" }))).toBe("41.72.1.2");
+    expect(clientIp(new Headers({ "x-forwarded-for": "41.72.1.2" }))).toBe("41.72.1.2");
+    process.env.TRUSTED_PROXY_HOPS = "2";
+    expect(clientIp(new Headers({ "x-forwarded-for": "1.2.3.4, 41.72.1.2, 10.0.0.1" }))).toBe("41.72.1.2");
+    delete process.env.TRUSTED_PROXY_HOPS;
+    expect(clientIp(new Headers({ "x-real-ip": "41.72.9.9" }))).toBe("41.72.9.9");
     expect(clientIp(new Headers())).toBe("unknown");
+  });
+
+  it("shows how the visitor's address was worked out without revealing any address", () => {
+    const chain = "203.0.113.7, 41.72.1.2, 203.0.113.7, 41.72.1.2, 10.0.0.1";
+    expect(forwardedChain(new Headers({ "x-forwarded-for": chain }))).toHaveLength(5);
+    // With the default, the app would use its own proxy's address (C) for every visitor.
+    expect(describeProxies(new Headers({ "x-forwarded-for": chain }))).toEqual({ addresses: "ABABC", visitor: "C" });
+    process.env.TRUSTED_PROXY_HOPS = "2";
+    expect(describeProxies(new Headers({ "x-forwarded-for": chain }))).toEqual({ addresses: "ABABC", visitor: "B" });
+    delete process.env.TRUSTED_PROXY_HOPS;
+    expect(describeProxies(new Headers())).toEqual({ addresses: "", visitor: null });
+    expect(describeProxies(new Headers({ "x-forwarded-for": Array(200).fill("41.72.1.2").join(",") })).addresses).toBe("A".repeat(26));
   });
 
   it("escapes HTML for emails", () => {
@@ -79,6 +119,12 @@ describe("renderMarkdown", () => {
       { id: "second-last", text: "Second & last" },
     ]);
     expect(html).toContain('<h2 id="first-part">');
+  });
+
+  it("lets email links wrap between the parts of the address, never inside a word", () => {
+    const { html } = renderMarkdown("Write to info@primeresearchconsultants.co.zm or [call us](tel:+260970304143).");
+    expect(html).toMatch(/<a [^>]*href="mailto:info@primeresearchconsultants\.co\.zm">info@<wbr>primeresearchconsultants<wbr>\.co\.zm<\/a>/);
+    expect(html).toContain('<a href="tel:+260970304143">call us</a>');
   });
 
   it("wraps tables for horizontal scrolling and opens external links safely", () => {

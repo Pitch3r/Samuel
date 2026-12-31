@@ -10,6 +10,8 @@ export type StudyGoal = {
   methods: string[];
   timeline: string;
   youReceive: string[];
+  /** Set when a group company handles this goal; the finder then points to it instead of the proposal planner. */
+  partner?: "pulseresearch";
 };
 
 /** Powers the "What do you need to know?" study finder on the home page. */
@@ -107,11 +109,12 @@ export const studyGoals: StudyGoal[] = [
     goal: "Get support with my thesis or paper",
     icon: "graduation-cap",
     service: "academic-research-support",
-    studyName: "Academic research support",
-    approach: "One-to-one guidance on design, methods and analysis that strengthens your own work and understanding.",
-    methods: ["Methods review", "Analysis coaching", "Interpretation", "Editing and formatting"],
+    studyName: "Academic support from PulseResearch",
+    approach: "PulseResearch, our academic company, gives one-to-one guidance on design, methods and analysis that strengthens your own work and understanding.",
+    methods: ["Proposal review", "Methods advice", "SPSS, Stata or NVivo analysis", "Editing and formatting"],
     timeline: "Flexible, from one session to the whole project",
-    youReceive: ["Written feedback", "Analysis you understand and can defend", "A submission-ready document"],
+    youReceive: ["Written feedback", "Analysis you understand and can defend", "A document formatted to your institution's guide"],
+    partner: "pulseresearch",
   },
   {
     key: "build-skills",

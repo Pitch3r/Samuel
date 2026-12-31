@@ -4,6 +4,7 @@ import { ProjectWizardLoader } from "@/components/forms/project-wizard-loader";
 import { Reveal } from "@/components/motion/reveal";
 import { PageHero } from "@/components/sections/page-hero";
 import { Container, Section } from "@/components/ui/container";
+import { EmailText } from "@/components/ui/email-text";
 import { site } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -70,7 +71,7 @@ export default async function StartProjectPage({ searchParams }: Props) {
                   </a>
                   <a href={`mailto:${site.contact.email}`} className="flex items-center gap-3 text-white/85 hover:text-white">
                     <Mail className="size-4 text-gold" aria-hidden="true" />
-                    {site.contact.email}
+                    <EmailText email={site.contact.email} />
                   </a>
                 </div>
               </div>

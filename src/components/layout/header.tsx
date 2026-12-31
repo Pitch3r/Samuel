@@ -6,9 +6,11 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ChevronDown, Compass, Mail, Menu, Phone, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { PulseLogo } from "@/components/brand/pulse-logo";
 import { ButtonLink } from "@/components/ui/button";
 import { mainNav, site } from "@/config/site";
 import { services } from "@/content/services";
+import { EmailText } from "@/components/ui/email-text";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
@@ -25,13 +27,23 @@ export function Header() {
   const lastY = useRef(0);
 
   useEffect(() => {
+    // The bar slides away while the reader scrolls down and returns when they scroll up. Moves of
+    // a few pixels add up rather than count on their own, so the slow tail of a mouse wheel or
+    // trackpad scroll does not flick the bar back in.
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 12);
-      setHidden(y > 480 && y > lastY.current + 4);
-      if (y < lastY.current - 4) setHidden(false);
+      if (y <= 480) {
+        setHidden(false);
+        lastY.current = y;
+        return;
+      }
+      const moved = y - lastY.current;
+      if (Math.abs(moved) < 6) return;
+      setHidden(moved > 0);
       lastY.current = y;
     };
+    lastY.current = window.scrollY;
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -90,6 +102,8 @@ export function Header() {
           solid
             ? "border-b border-mist/80 bg-white/90 shadow-[0_10px_30px_-20px_rgb(11_36_71/0.35)] backdrop-blur-xl"
             : "on-dark border-b border-transparent bg-transparent",
+          // The shadow reaches below the bar, so it would leave a grey band at the top of the window once the bar slides away.
+          hidden && !megaOpen && !mobileOpen && "shadow-none",
         )}
         onMouseLeave={scheduleClose}
       >
@@ -222,6 +236,16 @@ export function Header() {
                       );
                     })}
                   </ul>
+                  <Link
+                    href="/pulseresearch"
+                    className="group mt-4 flex items-center gap-4 rounded-2xl border border-mist p-3.5 pr-5 transition-colors hover:border-pulse/30 hover:bg-pulse-tint/50"
+                  >
+                    <PulseLogo size="sm" />
+                    <span className="flex-1 text-sm leading-snug text-slate">
+                      Studying or teaching? Academic research support comes from PulseResearch, our academic company.
+                    </span>
+                    <ArrowRight className="size-4 shrink-0 text-slate transition-transform group-hover:translate-x-0.5 group-hover:text-pulse" aria-hidden="true" />
+                  </Link>
                 </div>
                 <div className="relative overflow-hidden rounded-3xl bg-navy p-7 text-white">
                   <div className="absolute -top-16 -right-16 size-48 rounded-full border-[14px] border-white/[0.06]" aria-hidden="true" />
@@ -355,6 +379,11 @@ function MobileMenu({ open, onClose, isActive }: { open: boolean; onClose: () =>
                                 </Link>
                               </li>
                             ))}
+                            <li>
+                              <Link href="/pulseresearch" className="block py-2 pl-3 text-[0.95rem] font-semibold text-pulse-light hover:text-white">
+                                PulseResearch, our academic company
+                              </Link>
+                            </li>
                             <li className="h-3" aria-hidden="true" />
                           </motion.ul>
                         )}
@@ -386,7 +415,7 @@ function MobileMenu({ open, onClose, isActive }: { open: boolean; onClose: () =>
               </div>
               <div className="mt-10 space-y-3 text-sm text-white/75">
                 <a href={`mailto:${site.contact.email}`} className="flex items-center gap-3 hover:text-white">
-                  <Mail className="size-4 text-gold" aria-hidden="true" /> {site.contact.email}
+                  <Mail className="size-4 text-gold" aria-hidden="true" /> <EmailText email={site.contact.email} />
                 </a>
                 <a href={`tel:${site.contact.phoneHref}`} className="flex items-center gap-3 hover:text-white">
                   <Phone className="size-4 text-gold" aria-hidden="true" /> {site.contact.phone}

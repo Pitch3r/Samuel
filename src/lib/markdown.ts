@@ -1,6 +1,6 @@
 import { Marked } from "marked";
 import sanitizeHtml from "sanitize-html";
-import { slugify } from "@/lib/utils";
+import { emailBreaks, slugify } from "@/lib/utils";
 
 export type Heading = { id: string; text: string };
 
@@ -72,5 +72,11 @@ export function renderMarkdown(markdown: string): { html: string; headings: Head
     },
   });
 
-  return { html, headings };
+  // Email addresses wrap the same way as <EmailText>: whole where they fit, between their parts where they do not.
+  const wrappable = html.replace(
+    /<a (href="mailto:[^>]*)>([^<\s@]+@[^<\s]+)(?=<\/a>)/g,
+    (_, attributes: string, email: string) => `<a class="inline-block max-w-full" ${attributes}>${emailBreaks(email).join("<wbr>")}`,
+  );
+
+  return { html: wrappable, headings };
 }

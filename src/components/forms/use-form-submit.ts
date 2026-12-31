@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { z } from "zod";
 import { fieldErrorsFrom } from "@/lib/validation";
 
@@ -17,8 +17,19 @@ export function useFormSubmit<T extends Record<string, unknown>>(endpoint: strin
   const [reference, setReference] = useState<string | undefined>();
   const startedAt = useRef<number>(0);
 
+  // The spam check's clock starts when the form appears, not at the first focus, so a visitor
+  // who restores a draft or clicks straight through is never mistaken for a bot.
+  useEffect(() => {
+    if (!startedAt.current) startedAt.current = Date.now();
+  }, []);
+
   const markStarted = useCallback(() => {
     if (!startedAt.current) startedAt.current = Date.now();
+  }, []);
+
+  /** For a form that opens with answers saved on an earlier visit: the time was already spent then. */
+  const markRestored = useCallback(() => {
+    startedAt.current = Date.now() - 60_000;
   }, []);
 
   const validate = useCallback(
@@ -50,7 +61,8 @@ export function useFormSubmit<T extends Record<string, unknown>>(endpoint: strin
         const response = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...values, startedAt: startedAt.current || undefined }),
+          // Elapsed time on the visitor's own clock, so a phone set to the wrong time cannot trip the check.
+          body: JSON.stringify({ ...values, fillMs: startedAt.current ? Date.now() - startedAt.current : undefined }),
         });
         const data = (await response.json().catch(() => null)) as
           | { ok: boolean; reference?: string; message?: string; fieldErrors?: Record<string, string> }
@@ -93,7 +105,7 @@ export function useFormSubmit<T extends Record<string, unknown>>(endpoint: strin
     startedAt.current = Date.now();
   }, []);
 
-  return { status, fieldErrors, message, reference, submit, validate, clearError, reset, markStarted, setFieldErrors };
+  return { status, fieldErrors, message, reference, submit, validate, clearError, reset, markStarted, markRestored, setFieldErrors };
 }
 
 function focusFirstError(errors: Record<string, string>) {

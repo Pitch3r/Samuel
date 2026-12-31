@@ -9,6 +9,7 @@ import { services } from "@/content/services";
 import { studyGoals } from "@/content/study-finder";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { moveWithArrows } from "@/lib/keyboard";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -19,7 +20,13 @@ export function StudyFinder() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.05fr] lg:gap-10">
-      <div role="radiogroup" aria-label="What do you need to know?" className="grid gap-2.5 sm:grid-cols-2">
+      {/* The cards keep their own height. Stretched to match the result panel, they would jump under the pointer whenever a goal changed it. */}
+      <div
+        role="radiogroup"
+        onKeyDown={moveWithArrows}
+        aria-label="What do you need to know?"
+        className="grid gap-2.5 sm:grid-cols-2 lg:auto-rows-[minmax(7rem,auto)] lg:self-start"
+      >
         {studyGoals.map((item) => {
           const isOn = item.key === selected;
           return (
@@ -74,11 +81,11 @@ export function StudyFinder() {
               ))}
             </ul>
 
-            <div className="mt-7 grid gap-6 border-t border-white/10 pt-6 sm:grid-cols-[auto_1fr] sm:gap-10">
+            <div className="mt-7 grid gap-6 border-t border-white/10 pt-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:gap-10">
               <div>
                 <p className="text-xs font-semibold tracking-wide text-white/50">Typical timeline</p>
-                <p className="mt-2 flex items-center gap-2 font-display font-semibold text-white">
-                  <CalendarDays className="size-4 text-gold" aria-hidden="true" />
+                <p className="mt-2 flex items-start gap-2 font-display font-semibold text-white">
+                  <CalendarDays className="mt-1 size-4 shrink-0 text-gold" aria-hidden="true" />
                   {goal.timeline}
                 </p>
               </div>
@@ -96,14 +103,28 @@ export function StudyFinder() {
             </div>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link href={`/start-a-project?goal=${goal.key}`} className={buttonClasses({ variant: "gold" })}>
-                Plan this study
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-              {service && (
-                <Link href={`/services/${service.slug}`} className="font-display text-sm font-semibold text-white/80 hover:text-white">
-                  About {service.shortTitle.toLowerCase()}
-                </Link>
+              {goal.partner === "pulseresearch" ? (
+                <>
+                  <Link href="/pulseresearch#contact" className={buttonClasses({ variant: "gold" })}>
+                    Contact PulseResearch
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                  <Link href="/pulseresearch" className="font-display text-sm font-semibold text-white/80 hover:text-white">
+                    About PulseResearch
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link href={`/start-a-project?goal=${goal.key}`} className={buttonClasses({ variant: "gold" })}>
+                    Plan this study
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                  {service && (
+                    <Link href={`/services/${service.slug}`} className="font-display text-sm font-semibold text-white/80 hover:text-white">
+                      About {service.shortTitle.toLowerCase()}
+                    </Link>
+                  )}
+                </>
               )}
             </div>
           </motion.div>

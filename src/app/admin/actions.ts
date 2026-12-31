@@ -9,6 +9,8 @@ import { authConfigProblem, checkCredentials, createSession, destroySession, req
 import { getDb, schema } from "@/lib/db";
 import { submissionStatuses } from "@/lib/admin-data";
 import { articleCategories } from "@/lib/article-categories";
+import { sendTestMail, teamInbox, tryMailPassword } from "@/lib/email";
+import { storeMailPassword } from "@/lib/mail-password";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request";
 import { slugify } from "@/lib/utils";
@@ -26,8 +28,10 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
 
   const ip = clientIp(await headers());
   const limit = rateLimit(`login:${ip}`, { limit: 5, windowMs: 15 * 60 * 1000 });
-  if (!limit.ok) {
-    return { error: `Too many sign-in attempts. Please try again in ${Math.ceil(limit.retryAfter / 60)} minutes.` };
+  // A ceiling across all addresses, so guessing from many addresses at once is slowed too.
+  const overall = limit.ok ? rateLimit("login:all", { limit: 50, windowMs: 15 * 60 * 1000 }) : limit;
+  if (!overall.ok) {
+    return { error: `Too many sign-in attempts. Please try again in ${Math.ceil(overall.retryAfter / 60)} minutes.` };
   }
 
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -87,6 +91,34 @@ export async function deleteSubmission(formData: FormData) {
   redirect("/admin/submissions?deleted=1");
 }
 
+/* Email */
+
+/** Tries a mailbox password with the mail server. If it is accepted, saves it and sends a test message to the team. */
+export async function connectMailbox(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const password = String(formData.get("password") ?? "").trim();
+  if (!password) return { error: "Please paste the password first." };
+  // Kept low, because a mail server may lock the mailbox after a run of wrong passwords.
+  const limit = rateLimit("mail-password", { limit: 5, windowMs: 15 * 60 * 1000 });
+  if (!limit.ok) return { error: `Too many tries in a short time. Please try again in ${Math.ceil(limit.retryAfter / 60)} minutes.` };
+
+  const answer = await tryMailPassword(password);
+  if (answer === "refused") {
+    return { error: "The mail server refused that password, so it was not saved. Check it and try again, or set a new password for the mailbox first and use that one." };
+  }
+  if (answer === "unreachable") return { error: "The mail server did not answer, so nothing was saved. Please try again in a few minutes." };
+  if (!storeMailPassword(password)) {
+    return { error: "That password works, but the website could not save it. Set it as SMTP_PASS in your hosting settings instead." };
+  }
+  try {
+    await sendTestMail();
+  } catch (error) {
+    console.error("[mail] the test message failed", error);
+    return { error: "That password works and is saved, but the test message could not be sent. Check MAIL_FROM and MAIL_TO in your hosting settings." };
+  }
+  return { ok: true, message: `Email is working. A test message is on its way to ${teamInbox()}, and new enquiries will arrive there too.` };
+}
+
 /* Subscribers */
 
 export async function setSubscriberStatus(formData: FormData) {
@@ -120,7 +152,14 @@ const articleSchema = z.object({
   body: z.string().trim().min(100, { error: "The article body needs at least 100 characters." }).max(100000),
   status: z.enum(["draft", "published"]),
   featured: z.boolean().default(false),
-  publishedAt: z.string().trim().optional().default(""),
+  publishedAt: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || (/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T08:00:00+02:00`))), {
+      error: "Please choose a valid date.",
+    })
+    .optional()
+    .default(""),
 });
 
 export type ArticleState =

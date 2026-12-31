@@ -1,7 +1,7 @@
 import { CircleCheck } from "lucide-react";
 import { PrimeArc } from "@/components/brand/prime-arc";
 import { InsightEngine } from "@/components/home/insight-engine";
-import { Reveal } from "@/components/motion/reveal";
+import { HeroReveal } from "@/components/motion/hero-reveal";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 
@@ -39,35 +39,35 @@ export function HomeHero() {
       <Container size="wide" className="relative">
         <div className="grid items-center gap-14 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16 xl:gap-24">
           <div>
-            <Reveal>
+            <HeroReveal>
               <p className="eyebrow">Research and advisory · Lusaka, Zambia</p>
-            </Reveal>
-            <Reveal delay={0.08}>
+            </HeroReveal>
+            <HeroReveal delay={0.08}>
               <h1 id="hero-heading" className="mt-6 font-display text-display font-extrabold text-white">
                 Every decision deserves{" "}
                 <span className="text-gold">
                   evidence<span className="-ml-[0.07em]">.</span>
                 </span>
               </h1>
-            </Reveal>
-            <Reveal delay={0.16}>
+            </HeroReveal>
+            <HeroReveal delay={0.16}>
               <p className="mt-7 max-w-xl text-lead text-white/75">
                 Primeresearch Consultants is a Zambian research and advisory firm. We design studies, collect and analyse data,
                 and turn findings into decisions for businesses, public institutions, development partners and the academic
                 community.
               </p>
-            </Reveal>
-            <Reveal delay={0.24}>
+            </HeroReveal>
+            <HeroReveal delay={0.24}>
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-                <ButtonLink href="/start-a-project" variant="gold" size="lg" arrow>
+                <ButtonLink href="/contact" variant="gold" size="lg" arrow>
                   Talk to us about your research
                 </ButtonLink>
                 <ButtonLink href="/services" variant="outline-light" size="lg">
                   See our services
                 </ButtonLink>
               </div>
-            </Reveal>
-            <Reveal delay={0.32}>
+            </HeroReveal>
+            <HeroReveal delay={0.32}>
               <ul className="mt-12 grid gap-3 text-sm text-white/75 sm:grid-cols-3 sm:gap-5">
                 {proofPoints.map((point) => (
                   <li key={point} className="flex items-start gap-2.5">
@@ -76,12 +76,12 @@ export function HomeHero() {
                   </li>
                 ))}
               </ul>
-            </Reveal>
+            </HeroReveal>
           </div>
 
-          <Reveal delay={0.2} y={30} className="relative">
+          <HeroReveal delay={0.2} className="relative">
             <InsightEngine />
-          </Reveal>
+          </HeroReveal>
         </div>
       </Container>
     </section>
