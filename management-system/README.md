@@ -58,6 +58,8 @@ Everything runs on the firm's own Hostinger Business plan, so there is no extra 
 - **Passwords** are stored as salted scrypt hashes in the database, never in plain text.
 - The website at www.primeresearchconsultants.co.zm links to the system ("Staff login" in its footer), and the system links back to the website.
 
+**This installation** went live on 31 December 2026 on hosting account `u327167341`. Its database is `u327167341_prms` (user `u327167341_prms`, 3 GB limit), its files are kept in `/home/u327167341/domains/staff.primeresearchconsultants.co.zm/storage`, and the settings in section 3 are already set. Each build runs from `domains/staff.primeresearchconsultants.co.zm/hbuilds/versions/`, which Hostinger replaces on every deployment, so never point `STORAGE_DIR` there.
+
 ## 3. Put it online on Hostinger
 
 1. **Database.** In hPanel open *Websites > staff.primeresearchconsultants.co.zm > Databases > Management* and create a MySQL database and user (for example `u327167341_prms`). Keep the password.
