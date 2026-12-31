@@ -11,7 +11,7 @@ import { SetupForm } from "./setup-form";
 export const metadata: Metadata = { title: "First-time setup" };
 
 export default async function SetupPage() {
-  // Always render on request: this page reads live Firestore state.
+  // Always render on request: this page reads the live database.
   await connection();
   const configured = isDatabaseConfigured() && hasSigningKey();
   const admins = configured ? await countAdmins().catch(() => null) : null;
@@ -29,7 +29,7 @@ export default async function SetupPage() {
               Add DATABASE_URL and SESSION_SECRET as described in the README, then reload this page.
             </Callout>
           ) : admins === null ? (
-            <Callout tone="danger" title="Could not reach Firestore">
+            <Callout tone="danger" title="Could not reach the database">
               Check DATABASE_URL: the database, user and password must match the ones created in Hostinger.
             </Callout>
           ) : admins > 0 ? (

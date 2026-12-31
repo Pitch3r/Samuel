@@ -16,7 +16,7 @@ import type {
 } from "@/lib/constants";
 
 /*
- * Firestore document shapes. Date-times are stored as ISO 8601 strings (UTC),
+ * Record shapes, stored as JSON documents in MySQL. Date-times are stored as ISO 8601 strings (UTC),
  * calendar dates as "YYYY-MM-DD" in Lusaka time. Both sort correctly as text.
  */
 

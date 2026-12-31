@@ -14,7 +14,7 @@ function invalid(field: string, message: string): Result {
   return { ok: false, result: { ok: false, message, fieldErrors: { [field]: [message] } } };
 }
 
-/** Report ids are Firestore document ids: short, no path separators. */
+/** Report ids are short database ids with no path separators. */
 export function reportIdFrom(value: unknown) {
   return typeof value === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(value) ? value : null;
 }
