@@ -2,7 +2,7 @@ import "server-only";
 import { findDocs, getDoc, inTransaction, saveDoc, updateDoc } from "@/lib/data/db";
 import { T, nowISO } from "@/lib/data/core";
 import { todayISO } from "@/lib/format";
-import type { AttendanceRecord, Viewer } from "@/lib/types";
+import type { Viewer } from "@/lib/types";
 
 function docId(uid: string, date: string) {
   return `${uid}_${date}`;
