@@ -11,6 +11,7 @@
 ## Hosting
 
 - Live since 29 December 2026 at https://www.primeresearchconsultants.co.zm, on the owner's Hostinger Business plan. The address without www redirects there. The domain uses Hostinger's nameservers, so DNS is managed in Hostinger and nothing needs changing at Zamnet. HTTPS and Hostinger's CDN are on.
+- https://staff.primeresearchconsultants.co.zm is the firm's separate management system (the `management-system/` folder, its own README), a second Node.js website on the same Hostinger account with its own MySQL database `u327167341_prms` and an uploads folder outside its app folder. The website's footer links to it ("Staff login", `site.staffPortalUrl`). Deploy it from `git archive HEAD:management-system`, never with the website's package.
 - Updates are uploaded, because GitHub is not connected in Hostinger. Package the pushed commit with `git archive`, send the zip to the site's `public_html` with the Hostinger connector's `hosting_files_start-upload`, then run `hosting_nodejs_start-build` with `source_type` archive, `app_type` next, `output_directory` .next, `build_script` build and Node 22. Put the commit in the build's message, so the live version can be told from Hostinger. If GitHub is ever connected, every push to the branch goes live by itself.
 - Anyone can download an uploaded package until its build starts, so start the build straight after uploading.
 - During its build, Hostinger swaps `next.config.ts` for a wrapper of its own that has no default export, so no other file (tests included) may import it.

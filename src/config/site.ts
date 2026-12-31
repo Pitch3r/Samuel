@@ -24,6 +24,8 @@ export const site = {
     "Primeresearch Consultants is a Zambian research and advisory firm specialising in market research, public opinion polling, evaluation and data analysis. We support research at every level, from national studies to individual scholarship through our academic company, PulseResearch, with one discipline throughout: clear questions, sound methods, and findings you can act on.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.primeresearchconsultants.co.zm").replace(/\/$/, ""),
   locale: "en_ZM",
+  /** The firm's private management system for staff (separate app in management-system/). */
+  staffPortalUrl: "https://staff.primeresearchconsultants.co.zm",
   newsletterName: "The Prime Insight",
 
   contact: {

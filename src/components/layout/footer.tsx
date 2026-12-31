@@ -106,6 +106,12 @@ export function Footer() {
               </li>
             ))}
             <li>
+              {/* The staff management system is a separate, private app. */}
+              <a href={site.staffPortalUrl} rel="nofollow" className="transition-colors hover:text-white">
+                Staff login
+              </a>
+            </li>
+            <li>
               <span className="text-white/60">{site.tagline}</span>
             </li>
           </ul>
