@@ -69,7 +69,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           </ul>
         </div>
         <p className="relative text-xs text-white/45">
-          {organisation.name}, {organisation.city}
+          {organisation.name}, {organisation.city} ·{" "}
+          <a href={organisation.website} className="text-white/70 underline-offset-2 hover:text-white hover:underline">
+            {organisation.website.replace(/^https:\/\//, "")}
+          </a>
         </p>
       </section>
 
@@ -115,6 +118,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
               </span>
             </p>
           </div>
+          <p className="mt-6 text-center text-xs text-slate lg:hidden">
+            <a href={organisation.website} className="font-semibold text-navy hover:underline">
+              {organisation.website.replace(/^https:\/\//, "")}
+            </a>
+          </p>
         </div>
       </section>
     </main>

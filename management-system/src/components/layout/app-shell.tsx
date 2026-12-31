@@ -167,7 +167,10 @@ export function AppShell({
           {children}
         </main>
         <footer className="no-print border-t border-mist px-4 py-4 text-xs text-slate sm:px-6 lg:px-8">
-          {organisation.system} · {organisation.name}, {organisation.city}
+          {organisation.system} · {organisation.name}, {organisation.city} ·{" "}
+          <a href={organisation.website} className="font-semibold text-navy hover:text-blue hover:underline">
+            {organisation.website.replace(/^https:\/\//, "")}
+          </a>
         </footer>
       </div>
     </div>
