@@ -41,7 +41,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       : undefined;
 
   const rules = [
-    settings?.enforce && settings.device.enabled && { icon: <Monitor aria-hidden="true" />, text: "Registered office computers only" },
+    settings?.enforce &&
+      settings.device.enabled && {
+        icon: <Monitor aria-hidden="true" />,
+        text: settings.device.mode === "first-sign-in" ? "Each employee signs in on their own office computer only" : "Registered office computers only",
+      },
     settings?.enforce && settings.network.enabled && settings.network.allowed.length > 0 && { icon: <Wifi aria-hidden="true" />, text: "Office network only" },
     needLocation && { icon: <Building aria-hidden="true" />, text: "Inside the office only" },
   ].filter(Boolean) as { icon: React.ReactNode; text: string }[];
